@@ -216,7 +216,21 @@ fun WirdScreen(
 
     val speechError = rememberUpdatedState<(SpeechProblem, String) -> Unit> { problem, message ->
         if (problem != SpeechProblem.OTHER) listening = false
-        speechNote = message
+        speechNote = when (problem) {
+            SpeechProblem.NO_LANGUAGE ->
+                if (!SpeechConsent.allowed(ctx)) {
+                    askOnline = true
+                    null
+                } else {
+                    "التعرّف على العربي مش متاح على الموبايل ولا عبر النت. نزّل حزمة العربية من إعدادات الجهاز، أو شغّل التسميع من غير نت لما تتوفر."
+                }
+            SpeechProblem.NO_RECOGNIZER ->
+                "الموبايل مالوش محرّك تعرّف على الكلام خالص. ثبّت تطبيق Google (فيه خدمة التعرّف) وجرّب تاني."
+            SpeechProblem.NO_NETWORK ->
+                "التعرّف محتاج نت والنت مش واصل. لما يرجع اضغط «ابدأ التسميع» تاني."
+            SpeechProblem.PERMISSION -> "من غير إذن الميكروفون مش هقدر أسمعك."
+            else -> message
+        }
     }
 
     DisposableEffect(speech) {
@@ -235,7 +249,10 @@ fun WirdScreen(
             micPermission.launch(Manifest.permission.RECORD_AUDIO)
             return
         }
-        if (!SpeechConsent.answered(ctx) && !speech.isOnDevice()) {
+        if (hafiz.settings.speechOnline && !SpeechConsent.allowed(ctx)) {
+            SpeechConsent.set(ctx, true)
+        }
+        if (!SpeechConsent.allowed(ctx) && !speech.isOnDevice()) {
             askOnline = true
             return
         }
@@ -287,6 +304,7 @@ fun WirdScreen(
             confirmButton = {
                 TextButton(onClick = {
                     SpeechConsent.set(ctx, true)
+                    hafiz.updateSettings(hafiz.settings.copy(speechOnline = true))
                     askOnline = false
                     beginListening()
                 }) { Text("موافق، ابعت الصوت") }
@@ -396,7 +414,20 @@ fun WirdScreen(
                             color = d.muted
                         )
                         Spacer(Modifier.height(16.dp))
-                        GlassButton(d, strong = true, label = "تم", onClick = onBack)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.weight(1f)) {
+                                GlassButton(d, label = "أعد الورد من الأول", onClick = {
+                                    index = 0
+                                    fixed = 0
+                                    missed = 0
+                                    done = false
+                                    resetForNext()
+                                })
+                            }
+                            Box(Modifier.weight(1f)) {
+                                GlassButton(d, strong = true, label = "تم", onClick = onBack)
+                            }
+                        }
                     }
                 }
 

@@ -142,7 +142,8 @@ data class AppSettings(
     val hideDefault: Boolean = false,
     val darkMode: Boolean = false,
     val highContrast: Boolean = false,
-    val reducedMotion: Boolean = false
+    val reducedMotion: Boolean = false,
+    val speechOnline: Boolean = false
 )
 
 class Hafiz(context: Context) {
@@ -500,6 +501,7 @@ class Hafiz(context: Context) {
                 JSONObject().put("reciter", settings.reciter).put("repeat", settings.repeat)
                     .put("hideDefault", settings.hideDefault).put("darkMode", settings.darkMode)
                     .put("highContrast", settings.highContrast).put("reducedMotion", settings.reducedMotion)
+                    .put("speechOnline", settings.speechOnline)
             )
             file.writeText(root.toString())
         } catch (e: Exception) {
@@ -597,7 +599,8 @@ class Hafiz(context: Context) {
                     it.optBoolean("hideDefault", false),
                     it.optBoolean("darkMode", false),
                     it.optBoolean("highContrast", false),
-                    it.optBoolean("reducedMotion", false)
+                    it.optBoolean("reducedMotion", false),
+                    it.optBoolean("speechOnline", false)
                 )
             }
         } catch (e: Exception) {

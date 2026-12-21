@@ -248,7 +248,7 @@ class AndroidSpeechSource(private val ctx: Context) : SpeechSource, RecognitionL
      * the on-device recognizer is then required, not merely preferred, and a phone without a model
      * gets no recognizer at all rather than quietly going online.
      */
-    private val requireOnDevice = !SpeechConsent.allowed(ctx)
+    private val requireOnDevice: Boolean get() = !SpeechConsent.allowed(ctx)
 
     private fun ensure(): SpeechRecognizer? {
         val existing = recognizer
@@ -358,10 +358,16 @@ class AndroidSpeechSource(private val ctx: Context) : SpeechSource, RecognitionL
             SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
                 if (preferOffline) {
                     // No Arabic on the phone itself: go round again over the network rather than
-                    // stopping the recitation at the door.
+                    // stopping the recitation at the door. The cached recognizer is the on-device
+                    // one, which will keep refusing the language, so it has to be thrown away first.
                     preferOffline = false
+                    try {
+                        recognizer?.destroy()
+                    } catch (_: Exception) {
+                    }
+                    recognizer = null
                     onError?.invoke(SpeechProblem.OTHER, "مفيش موديل عربي على الموبايل، بجرّب التعرّف اللي على النت")
-                    again()
+                    again(400L)
                 } else {
                     listening = false
                     onError?.invoke(SpeechProblem.NO_LANGUAGE, "التعرّف على العربي مش متاح على الموبايل ده")

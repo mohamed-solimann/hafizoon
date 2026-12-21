@@ -43,6 +43,7 @@ import com.soliman.hafizoon.data.Hafiz
 @Composable
 fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
     val pal = LocalPal.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
     val s = hafiz.settings
 
@@ -135,6 +136,31 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                         Switch(
                             checked = s.highContrast,
                             onCheckedChange = { hafiz.updateSettings(s.copy(highContrast = it)) },
+                            modifier = Modifier.scale(0.85f),
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = pal.onPrimary,
+                                checkedTrackColor = pal.primary,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = pal.surfaceAlt
+                            )
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("التسميع بالنت", style = MaterialTheme.typography.titleSmall, color = pal.ink)
+                            Text(
+                                "لو الموبايل مش فيه حزمة العربية، التعرّف بيشتغل عبر النت",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = pal.muted
+                            )
+                        }
+                        Switch(
+                            checked = s.speechOnline,
+                            onCheckedChange = {
+                                hafiz.updateSettings(s.copy(speechOnline = it))
+                                com.soliman.hafizoon.audio.SpeechConsent.set(context, it)
+                            },
                             modifier = Modifier.scale(0.85f),
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = pal.onPrimary,
