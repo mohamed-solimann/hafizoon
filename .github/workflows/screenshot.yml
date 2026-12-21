@@ -53,39 +53,37 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.soliman.hafizoon android.permission.RECORD_AUDIO
             mkdir -p shots
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen home
-            sleep 8
-            adb exec-out screencap -p > shots/01_home.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen plan
-            sleep 7
-            adb exec-out screencap -p > shots/02_plan.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen home
+            sleep 9
+            adb exec-out screencap -p > shots/01_home_classic.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen memorize
-            sleep 7
-            adb exec-out screencap -p > shots/03_memorize.png
-            adb shell input tap 540 620
-            sleep 2
-            adb exec-out screencap -p > shots/04_memorize_hidden.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme b --es screen home
+            sleep 9
+            adb exec-out screencap -p > shots/03_home_modern.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen review
-            sleep 7
-            adb exec-out screencap -p > shots/05_review.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme c --es screen home
+            sleep 9
+            adb exec-out screencap -p > shots/05_home_night.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen sets
-            sleep 7
-            adb exec-out screencap -p > shots/06_sets.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen memorize
+            sleep 14
+            adb exec-out screencap -p > shots/02_memorize_classic.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen stats
-            sleep 7
-            adb exec-out screencap -p > shots/07_stats.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme b --es screen memorize
+            sleep 14
+            adb exec-out screencap -p > shots/04_memorize_modern.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme c --es screen memorize
+            sleep 14
+            adb exec-out screencap -p > shots/06_memorize_night.png
             ls -la shots
-
       - name: Commit screenshots
         run: |
           git config user.email "actions@github.com"

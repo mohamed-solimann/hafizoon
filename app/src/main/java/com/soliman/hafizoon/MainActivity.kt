@@ -12,6 +12,8 @@ import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
 import com.soliman.hafizoon.ui.AppRoot
 import com.soliman.hafizoon.ui.HafizoonTheme
+import com.soliman.hafizoon.ui.LocalDirection
+import com.soliman.hafizoon.ui.directionById
 
 class MainActivity : ComponentActivity() {
 
@@ -24,10 +26,14 @@ class MainActivity : ComponentActivity() {
         if (demo) Demo.seed(hafiz, quran, Dates.today())
 
         val screen = intent?.getStringExtra("screen")
+        val direction = directionById(intent?.getStringExtra("theme"))
 
         setContent {
-            HafizoonTheme {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides LayoutDirection.Rtl,
+                LocalDirection provides direction
+            ) {
+                HafizoonTheme(direction) {
                     AppRoot(hafiz = hafiz, quran = quran, initial = screen)
                 }
             }

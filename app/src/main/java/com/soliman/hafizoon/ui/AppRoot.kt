@@ -86,8 +86,9 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
         stack.removeAt(stack.size - 1)
     }
 
+    val dir = LocalDirection.current
     Scaffold(
-        containerColor = Cream,
+        containerColor = dir.bg,
         bottomBar = {
             if (tabbed) {
                 BottomBar(
@@ -106,7 +107,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 .padding(bottom = padding.calculateBottomPadding())
         ) {
             when (val d = current) {
-                is Dest.Home -> HomeScreen(
+                is Dest.Home -> HomeV2(
                     hafiz = hafiz,
                     quran = quran,
                     onStartMemorize = { p: Portion ->
@@ -155,7 +156,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                     onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
                 )
 
-                is Dest.Memorize -> MemorizeScreen(
+                is Dest.Memorize -> MemorizeV2(
                     hafiz = hafiz,
                     quran = quran,
                     surah = d.surah,
@@ -191,7 +192,8 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
 
 @Composable
 private fun BottomBar(current: Dest, onPick: (Dest) -> Unit) {
-    Surface(color = Color.White, shadowElevation = 16.dp) {
+    val d = LocalDirection.current
+    Surface(color = d.surface, shadowElevation = 16.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -209,6 +211,7 @@ private fun BottomBar(current: Dest, onPick: (Dest) -> Unit) {
 
 @Composable
 private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    val d = LocalDirection.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -220,13 +223,13 @@ private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick
             modifier = Modifier
                 .size(34.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (selected) GoldSoft else Color.Transparent),
+                .background(if (selected) d.accent.copy(alpha = 0.18f) else Color.Transparent),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 icon,
                 contentDescription = label,
-                tint = if (selected) Green else Muted,
+                tint = if (selected) d.primary else d.muted,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -234,7 +237,7 @@ private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick
             label,
             style = MaterialTheme.typography.labelSmall,
             fontSize = 10.sp,
-            color = if (selected) Green else Muted
+            color = if (selected) d.primary else d.muted
         )
     }
 }
