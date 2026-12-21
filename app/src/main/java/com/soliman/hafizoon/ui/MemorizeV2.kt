@@ -223,15 +223,10 @@ fun MemorizeV2(
                                 val sz = Size(rectW.coerceAtLeast(1f), rectH.coerceAtLeast(1f))
                                 if (!uncovered) {
                                     drawRect(
-                                        color = if (d.dark) Color(0xFF101820) else Color(0xFFFBF7EE),
+                                        color = if (d.dark) Color(0xFF0F1620).copy(alpha = 0.97f)
+                                        else Color.White.copy(alpha = 0.96f),
                                         topLeft = Offset(left, top),
                                         size = sz
-                                    )
-                                    drawRect(
-                                        color = d.primary.copy(alpha = 0.35f),
-                                        topLeft = Offset(left, top),
-                                        size = sz,
-                                        style = Stroke(width = 1.5f)
                                     )
                                 } else {
                                     if (isCurrent || isMarked) {
@@ -271,20 +266,6 @@ fun MemorizeV2(
                                     }
                                 }
                         )
-                        Box(
-                            Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 10.dp)
-                                .clip(RoundedCornerShape(50))
-                                .background(d.ink.copy(alpha = 0.82f))
-                                .padding(horizontal = 14.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                "اضغط على الآية لكشفها",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (d.dark) d.bg else Color.White
-                            )
-                        }
                     }
                 } else {
                     Column(
@@ -321,6 +302,16 @@ fun MemorizeV2(
                     }
                 }
             }
+        }
+
+        if (hidden) {
+            Text(
+                "اضغط على أي آية في الصفحة لكشفها",
+                style = MaterialTheme.typography.bodySmall,
+                color = d.muted,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+            )
         }
 
         // controls
