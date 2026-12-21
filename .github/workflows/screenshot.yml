@@ -101,6 +101,11 @@ jobs:
             adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen memorize
             sleep 12
             adb exec-out screencap -p > shots/09_memorize_night.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen plan
+            sleep 9
+            adb exec-out screencap -p > shots/10_plan_night.png
             adb shell wm size reset
             adb shell wm density reset
             ls -la shots

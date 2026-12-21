@@ -2,6 +2,8 @@ package com.soliman.hafizoon.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
@@ -16,6 +18,22 @@ private fun icon(name: String, data: String): ImageVector =
     ).addPath(
         pathData = addPathNodes(data),
         fill = SolidColor(Color.Black)
+    ).build()
+
+/** Line icons: one family, 1.8dp stroke, rounded caps and joins, 24dp optical size. */
+private fun lineIcon(name: String, data: String, stroke: Float = 1.8f): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = addPathNodes(data),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = stroke,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
     ).build()
 
 object Ico {
@@ -37,4 +55,26 @@ object Ico {
     val Mic = icon("mic", "M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6C9,12.66 10.34,14 12,14zM17,11c0,2.76 -2.24,5 -5,5s-5,-2.24 -5,-5H5c0,3.53 2.61,6.43 6,6.92V21h2v-3.08c3.39,-0.49 6,-3.39 6,-6.92H17z")
     val Flame = icon("flame", "M13.5,0.67s0.74,2.65 0.74,4.8c0,2.06 -1.35,3.73 -3.41,3.73 -2.07,0 -3.63,-1.67 -3.63,-3.73l0.03,-0.36C5.21,7.51 4,10.62 4,14c0,4.42 3.58,8 8,8s8,-3.58 8,-8C20,8.61 17.41,3.8 13.5,0.67zM11.71,19c-1.78,0 -3.22,-1.4 -3.22,-3.14 0,-1.62 1.05,-2.76 2.81,-3.12 1.77,-0.36 3.6,-1.21 4.62,-2.58 0.39,1.29 0.59,2.65 0.59,4.04 0,2.65 -2.15,4.8 -4.8,4.8z")
     val Download = icon("download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
+
+    // ---- nav: one outlined family, uniform 1.8dp stroke, rounded joins
+    val NavHome = lineIcon(
+        "nav_home",
+        "M3.8,10.8 L12,4.2 L20.2,10.8 M6.4,9.6 V19.6 H17.6 V9.6 M10.1,19.6 V14.4 H13.9 V19.6"
+    )
+    val NavPlan = lineIcon(
+        "nav_plan",
+        "M7.2,4.6 H16.8 A1.4,1.4 0 0 1 18.2,6 V18 A1.4,1.4 0 0 1 16.8,19.4 H7.2 A1.4,1.4 0 0 1 5.8,18 V6 A1.4,1.4 0 0 1 7.2,4.6 Z M9,9.2 H15 M9,12.6 H15 M9,16 H12.6"
+    )
+    val NavReview = lineIcon(
+        "nav_review",
+        "M5.4,11.6 A6.7,6.7 0 0 1 18.2,8.2 M18.2,8.2 V4.6 M18.2,8.2 H14.6 M18.6,12.4 A6.7,6.7 0 0 1 5.8,15.8 M5.8,15.8 V19.4 M5.8,15.8 H9.4"
+    )
+    val NavSets = lineIcon(
+        "nav_sets",
+        "M7.4,4.6 H16.6 A1.3,1.3 0 0 1 17.9,5.9 V19.4 L12,16.1 L6.1,19.4 V5.9 A1.3,1.3 0 0 1 7.4,4.6 Z"
+    )
+    val NavStats = lineIcon(
+        "nav_stats",
+        "M4.4,19.6 H19.6 M5.6,16.4 L9.4,11.6 L12.4,14.4 L18.6,7.6 M15.2,7.6 H18.6 V11"
+    )
 }

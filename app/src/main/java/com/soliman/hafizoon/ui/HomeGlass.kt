@@ -281,46 +281,12 @@ private fun GlassLine(d: Direction, title: String, subtitle: String, count: Int,
 fun GlassNavBar(current: Dest, onPick: (Dest) -> Unit) {
     val d = LocalDirection.current
     val tabs = listOf(
-        Triple("اليوم", Ico.Home, Dest.Home),
-        Triple("الخطة", Ico.Book, Dest.Plan),
-        Triple("المراجعة", Ico.Refresh, Dest.Review),
-        Triple("آياتي", Ico.Bookmark, Dest.Sets),
-        Triple("تقدمي", Ico.Chart, Dest.Stats)
+        LiquidNavItem("اليوم", Ico.NavHome) to Dest.Home,
+        LiquidNavItem("الخطة", Ico.NavPlan) to Dest.Plan,
+        LiquidNavItem("المراجعة", Ico.NavReview) to Dest.Review,
+        LiquidNavItem("آياتي", Ico.NavSets) to Dest.Sets,
+        LiquidNavItem("تقدمي", Ico.NavStats) to Dest.Stats
     )
-    val index = tabs.indexOfFirst { it.third::class == current::class }.coerceAtLeast(0)
-    LiquidFloatingNavBar(d, tabs.size, index) { i ->
-        val t = tabs[i]
-        GlassNavItem(d, t.first, t.second, i == index, Modifier.weight(1f)) { onPick(t.third) }
-    }
-}
-
-@Composable
-private fun GlassNavItem(
-    d: Direction,
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val source = remember { MutableInteractionSource() }
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .liquidPress(source, depth = 0.94f)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(interactionSource = source, indication = null) { onClick() }
-            .padding(horizontal = 10.dp, vertical = 6.dp)
-    ) {
-        Box(
-            Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(if (selected) Color.White.copy(alpha = if (d.dark) 0.22f else 0.65f) else Color.Transparent),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = label, tint = if (selected) d.ink else d.muted, modifier = Modifier.size(19.dp))
-        }
-        Text(label, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = if (selected) d.ink else d.muted)
-    }
+    val index = tabs.indexOfFirst { it.second::class == current::class }.coerceAtLeast(0)
+    LiquidFloatingNavBar(d, tabs.map { it.first }, index, onSelect = { onPick(tabs[it].second) })
 }

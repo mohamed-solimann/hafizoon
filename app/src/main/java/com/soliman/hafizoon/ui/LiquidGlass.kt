@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -59,6 +61,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
@@ -70,6 +73,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Liquid glass design system.
@@ -419,52 +423,121 @@ fun LiquidGlassButton(
 /**
  * Floating pill navigation with a morphing active indicator that springs between items.
  */
+/** One tab in the floating bar. */
+data class LiquidNavItem(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+)
+
+/**
+ * Floating pill navigation. The active indicator is a soft capsule that wraps the icon and its
+ * label together: it measures each tab and springs to the selected one, so it centres on the tab
+ * in both text directions.
+ */
 @Composable
 fun LiquidFloatingNavBar(
     d: Direction,
-    itemCount: Int,
+    items: List<LiquidNavItem>,
     selectedIndex: Int,
-    modifier: Modifier = Modifier,
-    item: @Composable RowScope.(index: Int) -> Unit
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val a11y = LocalA11y.current
-    val layout = androidx.compose.ui.platform.LocalLayoutDirection.current
-    val sign = if (layout == androidx.compose.ui.unit.LayoutDirection.Rtl) -1f else 1f
-    var barWidth by remember { mutableStateOf(0) }
-    val slot = if (itemCount == 0) 0f else barWidth.toFloat() / itemCount
-    val indicator = remember { Animatable(0f) }
-    LaunchedEffect(selectedIndex, slot, a11y.reducedMotion) {
-        val target = slot * selectedIndex
-        if (a11y.reducedMotion) indicator.snapTo(target)
-        else indicator.animateTo(target, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessMediumLow))
+    val density = LocalDensity.current
+    val bounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, androidx.compose.ui.geometry.Rect>() }
+    var barHeight by remember { mutableStateOf(0) }
+    val target = bounds[selectedIndex] ?: androidx.compose.ui.geometry.Rect.Zero
+    val x = remember { Animatable(0f) }
+    val w = remember { Animatable(0f) }
+    val indicatorHeight = 56.dp
+
+    LaunchedEffect(target, a11y.reducedMotion) {
+        if (target.width <= 0f) return@LaunchedEffect
+        if (a11y.reducedMotion) {
+            x.snapTo(target.left)
+            w.snapTo(target.width)
+        } else {
+            launch { x.animateTo(target.left, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
+            launch { w.animateTo(target.width, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
+        }
     }
 
     LiquidGlassCard(
         d,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp).navigationBarsPadding(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .padding(bottom = 10.dp)
+            .navigationBarsPadding(),
         corner = LocalGlass.current.cornerLarge,
         tint = if (d.dark) Color.Black.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.22f)
     ) {
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 6.dp)
-                .onSizeChanged { barWidth = it.width }
+                .padding(horizontal = 8.dp, vertical = 7.dp)
+                .onSizeChanged { barHeight = it.height }
         ) {
-            if (slot > 0f) {
+            if (target.width > 0f && barHeight > 0) {
+                val indH = with(density) { indicatorHeight.toPx() }
                 Box(
                     Modifier
-                        .graphicsLayer { translationX = sign * (indicator.value - 6.dp.toPx()) }
-                        .width(with(LocalDensity.current) { (slot - 12.dp.toPx()).coerceAtLeast(8f).toDp() })
-                        .height(58.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White.copy(alpha = if (d.dark) 0.16f else 0.55f))
+                        .offset { IntOffset(x.value.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
+                        .width(with(density) { w.value.toDp() })
+                        .height(indicatorHeight)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = if (d.dark) 0.18f else 0.62f))
+                        .border(
+                            1.dp,
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = if (d.dark) 0.28f else 0.75f),
+                                    Color.White.copy(alpha = 0.04f)
+                                )
+                            ),
+                            RoundedCornerShape(50)
+                        )
                 )
             }
-            Row(Modifier.fillMaxWidth()) {
-                for (i in 0 until itemCount) item(i)
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEachIndexed { i, item ->
+                    Box(Modifier.onGloballyPositioned { c -> bounds[i] = c.boundsInParent() }) {
+                        NavSlot(d, item, i == selectedIndex) { onSelect(i) }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .liquidPress(source, 0.94f)
+            .clip(RoundedCornerShape(50))
+            .clickable(interactionSource = source, indication = null) { onClick() }
+            .padding(horizontal = 13.dp, vertical = 9.dp)
+    ) {
+        androidx.compose.material3.Icon(
+            item.icon,
+            contentDescription = item.label,
+            tint = if (selected) d.ink else d.muted.copy(alpha = 0.92f),
+            modifier = Modifier.size(21.dp)
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            item.label,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            color = if (selected) d.ink else d.muted.copy(alpha = 0.92f)
+        )
     }
 }
 
