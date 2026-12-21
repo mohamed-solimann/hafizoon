@@ -1,0 +1,240 @@
+package com.soliman.hafizoon.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.soliman.hafizoon.data.Hafiz
+import com.soliman.hafizoon.data.Portion
+import com.soliman.hafizoon.data.Quran
+
+sealed class Dest {
+    data object Home : Dest()
+    data object Plan : Dest()
+    data object Review : Dest()
+    data object Sets : Dest()
+    data object Stats : Dest()
+    data object Settings : Dest()
+    data class Memorize(
+        val surah: Int,
+        val from: Int,
+        val to: Int,
+        val portionId: String?,
+        val setId: String?
+    ) : Dest()
+
+    data class ReviewFlow(val itemId: String) : Dest()
+}
+
+@Composable
+fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
+    val stack = remember { mutableStateListOf<Dest>() }
+    var ready by remember { mutableStateOf(false) }
+    if (!ready) {
+        ready = true
+        val start = when (initial) {
+            "plan" -> Dest.Plan
+            "review" -> Dest.Review
+            "sets" -> Dest.Sets
+            "stats" -> Dest.Stats
+            "settings" -> Dest.Settings
+            "memorize" -> {
+                val p = hafiz.plan?.portions?.firstOrNull { !it.done } ?: hafiz.plan?.portions?.firstOrNull()
+                if (p != null) Dest.Memorize(p.surah, p.from, p.to, p.id, null) else Dest.Home
+            }
+            "reviewflow" -> {
+                val item = hafiz.dueReviews().firstOrNull()
+                if (item != null) Dest.ReviewFlow(item.id) else Dest.Review
+            }
+            else -> Dest.Home
+        }
+        if (start != Dest.Home) stack.add(Dest.Home)
+        stack.add(start)
+    }
+
+    val current = stack.lastOrNull() ?: Dest.Home
+    val tabbed = current is Dest.Home || current is Dest.Plan || current is Dest.Review ||
+        current is Dest.Sets || current is Dest.Stats
+
+    BackHandler(enabled = stack.size > 1) {
+        stack.removeAt(stack.size - 1)
+    }
+
+    Scaffold(
+        containerColor = Cream,
+        bottomBar = {
+            if (tabbed) {
+                BottomBar(
+                    current = current,
+                    onPick = { dest ->
+                        stack.clear()
+                        stack.add(dest)
+                    }
+                )
+            }
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = padding.calculateBottomPadding())
+        ) {
+            when (val d = current) {
+                is Dest.Home -> HomeScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onStartMemorize = { p: Portion ->
+                        stack.add(Dest.Memorize(p.surah, p.from, p.to, p.id, null))
+                    },
+                    onOpenPlan = { stack.add(Dest.Plan) },
+                    onOpenReview = { stack.add(Dest.Review) },
+                    onOpenSets = { stack.add(Dest.Sets) },
+                    onOpenStats = { stack.add(Dest.Stats) },
+                    onOpenSettings = { stack.add(Dest.Settings) }
+                )
+
+                is Dest.Plan -> PlanScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    onStartMemorize = { p ->
+                        stack.add(Dest.Memorize(p.surah, p.from, p.to, p.id, null))
+                    }
+                )
+
+                is Dest.Review -> ReviewScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    onOpenItem = { item -> stack.add(Dest.ReviewFlow(item.id)) }
+                )
+
+                is Dest.Sets -> SetsScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    onOpenSet = { s ->
+                        stack.add(Dest.Memorize(s.surah, s.from, s.to, null, s.id))
+                    }
+                )
+
+                is Dest.Stats -> StatsScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+                )
+
+                is Dest.Settings -> SettingsScreen(
+                    hafiz = hafiz,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+                )
+
+                is Dest.Memorize -> MemorizeScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    surah = d.surah,
+                    from = d.from,
+                    to = d.to,
+                    portionId = d.portionId,
+                    setId = d.setId,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    onFinished = {
+                        stack.clear()
+                        stack.add(Dest.Home)
+                    }
+                )
+
+                is Dest.ReviewFlow -> {
+                    val item = hafiz.reviews.firstOrNull { it.id == d.itemId }
+                    if (item == null) {
+                        stack.removeAt(stack.size - 1)
+                    } else {
+                        ReviewFlowScreen(
+                            hafiz = hafiz,
+                            quran = quran,
+                            item = item,
+                            onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                            onGraded = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(current: Dest, onPick: (Dest) -> Unit) {
+    Surface(color = Color.White, shadowElevation = 16.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            NavItem("اليوم", Ico.Home, current is Dest.Home) { onPick(Dest.Home) }
+            NavItem("الخطة", Ico.Book, current is Dest.Plan) { onPick(Dest.Plan) }
+            NavItem("المراجعة", Ico.Refresh, current is Dest.Review) { onPick(Dest.Review) }
+            NavItem("آياتي", Ico.Bookmark, current is Dest.Sets) { onPick(Dest.Sets) }
+            NavItem("تقدمي", Ico.Chart, current is Dest.Stats) { onPick(Dest.Stats) }
+        }
+    }
+}
+
+@Composable
+private fun NavItem(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (selected) GoldSoft else Color.Transparent),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (selected) Green else Muted,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            color = if (selected) Green else Muted
+        )
+    }
+}

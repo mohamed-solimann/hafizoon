@@ -1,0 +1,88 @@
+name: Hafizoon screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        run: |
+          curl -sSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/g.zip
+          sudo unzip -q /tmp/g.zip -d /opt
+          echo "/opt/gradle-8.7/bin" >> "$GITHUB_PATH"
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts') }}
+
+      - name: Build the APK from this commit
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.soliman.hafizoon android.permission.RECORD_AUDIO
+            mkdir -p shots
+            shot() {
+              adb shell am force-stop com.soliman.hafizoon
+              sleep 1
+              adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen "$1"
+              sleep 7
+              adb exec-out screencap -p > "shots/$2.png"
+            }
+            shot home 01_home
+            shot plan 02_plan
+            shot memorize 03_memorize
+            shot review 04_review
+            shot sets 05_sets
+            shot stats 06_stats
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen memorize
+            sleep 6
+            adb shell input tap 540 640
+            sleep 2
+            adb exec-out screencap -p > shots/07_memorize_hidden.png
+            ls -la shots
+
+      - name: Commit screenshots
+        run: |
+          git config user.email "actions@github.com"
+          git config user.name "Hafizoon build"
+          git add shots
+          git commit -m "Screenshots for build ${{ github.run_number }}" || echo "nothing to commit"
+          git push
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hafizoon-screens
+          path: shots/*.png
