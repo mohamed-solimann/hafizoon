@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
 
         val screen = intent?.getStringExtra("screen")
         val mode = intent?.getStringExtra("mode")
+        val forceAyah = intent?.getStringExtra("ayah")
         val forced = intent?.getStringExtra("theme")
 
         setContent {
@@ -56,7 +57,7 @@ class MainActivity : ComponentActivity() {
                     highContrast = settings.highContrast,
                     reducedMotion = settings.reducedMotion
                 ) {
-                    AppRoot(hafiz = hafiz, quran = quran, srs = srs, initial = screen, initialMode = mode)
+                    AppRoot(hafiz = hafiz, quran = quran, srs = srs, initial = screen, initialMode = mode, forceAyah = forceAyah)
                 }
             }
         }

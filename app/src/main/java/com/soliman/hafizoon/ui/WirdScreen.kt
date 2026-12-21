@@ -66,7 +66,8 @@ fun WirdScreen(
     quran: Quran,
     srs: SrsStore,
     onBack: () -> Unit,
-    initialMode: HideMode = HideMode.Whole
+    initialMode: HideMode = HideMode.Whole,
+    forceAyah: String? = null
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
@@ -84,7 +85,14 @@ fun WirdScreen(
 
     LaunchedEffect(today) {
         WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews, today)
-        wird = srs.todayWord(20, today)
+        val base = srs.todayWord(20, today)
+        val forced = forceAyah?.split(":")?.takeIf { it.size == 2 }
+        wird = if (forced == null) base else {
+            val su = forced[0].toIntOrNull() ?: 1
+            val ay = forced[1].toIntOrNull() ?: 1
+            val st = srs.stateFor(su, ay, today)
+            base.copy(picks = listOf(st) + base.picks.filterNot { it.surah == su && it.ayah == ay })
+        }
     }
 
     val w = wird
