@@ -92,6 +92,13 @@ object MushafData {
         for (t in items) {
             if (t.first == surah && t.second in from..to) out.add(Pair(t.second, t.third))
         }
+        if (out.isEmpty()) {
+            // Some pages carry a different surah marker on the last ayah of a surah;
+            // fall back to the ayah range alone so the highlight still lands.
+            for (t in items) {
+                if (t.second in from..to) out.add(Pair(t.second, t.third))
+            }
+        }
         return out
     }
 

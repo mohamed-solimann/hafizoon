@@ -199,8 +199,6 @@ fun MemorizeV2(
                     .clip(RoundedCornerShape(if (d.look == Look.Modern) d.radius else d.radius * 0.5f))
                     .background(if (d.dark) Color(0xFF0F1620) else Color.White)
             ) {
-                val w = maxWidth
-                val h = maxHeight
                 val bmp = bitmap
                 if (bmp != null) {
                     Image(
@@ -209,38 +207,44 @@ fun MemorizeV2(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize()
                     )
-                    val sx = w.value / MushafData.pageWidth(page)
-                    val sy = h.value / MushafData.pageHeight(page)
                     Canvas(Modifier.fillMaxSize()) {
+                        val scaleX = size.width / MushafData.pageWidth(page)
+                        val scaleY = size.height / MushafData.pageHeight(page)
                         boxes.forEach { entry ->
                             val ayah = entry.first
                             val isCurrent = playingAyah == ayah
                             val isMarked = marked.contains(ayah)
                             val uncovered = !hidden || revealed.contains(ayah)
                             entry.second.forEach { r ->
-                                val left = r[0] * sx * density
-                                val top = r[1] * sy * density
-                                val right = r[2] * sx * density
-                                val bottom = r[3] * sy * density
-                                val size = Size((right - left).coerceAtLeast(1f), (bottom - top).coerceAtLeast(1f))
+                                val left = r[0] * scaleX
+                                val top = r[1] * scaleY
+                                val rectW = (r[2] - r[0]) * scaleX
+                                val rectH = (r[3] - r[1]) * scaleY
+                                val sz = Size(rectW.coerceAtLeast(1f), rectH.coerceAtLeast(1f))
                                 if (!uncovered) {
                                     drawRect(
-                                        color = if (d.dark) Color(0xFF101820) else Color(0xFFFDFBF6),
+                                        color = if (d.dark) Color(0xFF101820) else Color(0xFFFBF7EE),
                                         topLeft = Offset(left, top),
-                                        size = size
+                                        size = sz
+                                    )
+                                    drawRect(
+                                        color = d.primary.copy(alpha = 0.35f),
+                                        topLeft = Offset(left, top),
+                                        size = sz,
+                                        style = Stroke(width = 1.5f)
                                     )
                                 } else {
                                     if (isCurrent || isMarked) {
                                         drawRect(
-                                            color = d.accent.copy(alpha = if (isCurrent) 0.26f else 0.14f),
+                                            color = d.accent.copy(alpha = if (isCurrent) 0.28f else 0.15f),
                                             topLeft = Offset(left, top),
-                                            size = size
+                                            size = sz
                                         )
                                         drawRect(
-                                            color = d.accent.copy(alpha = 0.55f),
+                                            color = d.accent.copy(alpha = 0.7f),
                                             topLeft = Offset(left, top),
-                                            size = size,
-                                            style = Stroke(width = 1.5f * density)
+                                            size = sz,
+                                            style = Stroke(width = 2f)
                                         )
                                     }
                                 }
