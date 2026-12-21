@@ -90,7 +90,8 @@ fun WirdScreen(
     srs: SrsStore,
     onBack: () -> Unit,
     initialMode: HideMode = HideMode.Whole,
-    forceAyah: String? = null
+    forceAyah: String? = null,
+    onOpenErrors: () -> Unit = {}
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
@@ -345,6 +346,16 @@ fun WirdScreen(
                         color = d.muted
                     )
                 }
+                Text(
+                    "سجل الأخطاء",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = d.accent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { onOpenErrors() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+                Spacer(Modifier.width(8.dp))
                 if (picks.isNotEmpty() && !done) {
                     Text(
                         "الآية ${(index + 1).coerceAtMost(picks.size)} من ${picks.size}",

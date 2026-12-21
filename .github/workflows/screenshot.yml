@@ -128,6 +128,16 @@ jobs:
             adb exec-out screencap -p > shots/18_wird_similar_night.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen errors
+            sleep 9
+            adb exec-out screencap -p > shots/19_errors.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen errors
+            sleep 9
+            adb exec-out screencap -p > shots/20_errors_night.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
             adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen wird --es mode first
             sleep 9
             adb exec-out screencap -p > shots/14_wird_first.png
