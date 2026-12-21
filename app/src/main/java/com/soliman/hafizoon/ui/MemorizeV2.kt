@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -189,9 +190,9 @@ fun MemorizeV2(
         ) {
             BoxWithConstraints(
                 Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
+                    .fillMaxHeight()
                     .aspectRatio(0.5f)
+                    .align(Alignment.Center)
                     .then(
                         if (d.look == Look.Modern) Modifier.shadow(14.dp, RoundedCornerShape(d.radius))
                         else Modifier.border(1.dp, d.line, RoundedCornerShape(d.radius * 0.5f))
