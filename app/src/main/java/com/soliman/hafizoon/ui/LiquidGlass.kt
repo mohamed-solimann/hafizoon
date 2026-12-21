@@ -482,7 +482,7 @@ fun LiquidFloatingNavBar(
             Canvas(Modifier.matchParentSize()) {
                 if (items.isEmpty() || animW <= 0f) return@Canvas
                 val slot = size.width / items.size
-                val capsuleH = 52.dp.toPx()
+                val capsuleH = 56.dp.toPx()
                 val center = if (rtl) size.width - (pos + 0.5f) * slot else (pos + 0.5f) * slot
                 val left = center - animW / 2f
                 val top = (size.height - capsuleH) / 2f
