@@ -10,6 +10,7 @@ import com.soliman.hafizoon.data.Dates
 import com.soliman.hafizoon.data.Demo
 import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
+import com.soliman.hafizoon.data.SrsStore
 import com.soliman.hafizoon.ui.AppRoot
 import com.soliman.hafizoon.ui.HafizoonTheme
 import com.soliman.hafizoon.ui.LiquidGlassTheme
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val quran = Quran(applicationContext)
         val hafiz = Hafiz(applicationContext)
+        val srs = SrsStore(applicationContext)
 
         val demo = intent?.getStringExtra("demo") == "1"
         if (demo) Demo.seed(hafiz, quran, Dates.today())
@@ -51,7 +53,7 @@ class MainActivity : ComponentActivity() {
                     highContrast = settings.highContrast,
                     reducedMotion = settings.reducedMotion
                 ) {
-                    AppRoot(hafiz = hafiz, quran = quran, initial = screen)
+                    AppRoot(hafiz = hafiz, quran = quran, srs = srs, initial = screen)
                 }
             }
         }

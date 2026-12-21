@@ -40,6 +40,7 @@ import com.soliman.hafizoon.data.Dates
 import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Portion
 import com.soliman.hafizoon.data.Quran
+import com.soliman.hafizoon.data.SrsStore
 
 @Composable
 fun HomeGlass(
@@ -50,7 +51,9 @@ fun HomeGlass(
     onOpenReview: () -> Unit,
     onOpenSets: () -> Unit,
     onOpenStats: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    srs: SrsStore? = null,
+    onOpenWird: () -> Unit = {}
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
@@ -139,6 +142,11 @@ fun HomeGlass(
                         onClick = { if (target != null) onStartMemorize(target) else onOpenPlan() }
                     )
                 }
+            }
+
+            if (srs != null) {
+                Spacer(Modifier.height(10.dp))
+                WirdCard(srs = srs, onOpen = onOpenWird)
             }
 
             Row(

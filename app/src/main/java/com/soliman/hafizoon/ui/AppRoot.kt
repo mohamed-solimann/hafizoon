@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Portion
 import com.soliman.hafizoon.data.Quran
+import com.soliman.hafizoon.data.SrsStore
 
 sealed class Dest {
     data object Home : Dest()
@@ -42,6 +43,7 @@ sealed class Dest {
     data object Sets : Dest()
     data object Stats : Dest()
     data object Settings : Dest()
+    data object Wird : Dest()
     data class Memorize(
         val surah: Int,
         val from: Int,
@@ -54,7 +56,7 @@ sealed class Dest {
 }
 
 @Composable
-fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
+fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null) {
     val stack = remember { mutableStateListOf<Dest>() }
     var ready by remember { mutableStateOf(false) }
     if (!ready) {
@@ -64,6 +66,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
             "review" -> Dest.Review
             "sets" -> Dest.Sets
             "stats" -> Dest.Stats
+            "wird" -> Dest.Wird
             "settings" -> Dest.Settings
             "memorize" -> {
                 val p = hafiz.plan?.portions?.firstOrNull { !it.done } ?: hafiz.plan?.portions?.firstOrNull()
@@ -126,7 +129,9 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                     onOpenReview = { stack.add(Dest.Review) },
                     onOpenSets = { stack.add(Dest.Sets) },
                     onOpenStats = { stack.add(Dest.Stats) },
-                    onOpenSettings = { stack.add(Dest.Settings) }
+                    onOpenSettings = { stack.add(Dest.Settings) },
+                    srs = srs,
+                    onOpenWird = { stack.add(Dest.Wird) }
                 ) else HomeV2(
                     hafiz = hafiz,
                     quran = quran,
@@ -168,6 +173,13 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 is Dest.Stats -> StatsScreen(
                     hafiz = hafiz,
                     quran = quran,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+                )
+
+                is Dest.Wird -> WirdScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    srs = srs,
                     onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
                 )
 
