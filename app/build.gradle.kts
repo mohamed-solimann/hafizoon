@@ -11,8 +11,8 @@ android {
         applicationId = "com.soliman.hafizoon"
         minSdk = 24
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.2.9"
+        versionCode = 14
+        versionName = "1.3.0"
     }
 
     signingConfigs {

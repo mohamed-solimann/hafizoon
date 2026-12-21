@@ -450,8 +450,8 @@ fun LiquidFloatingNavBar(
         lineHeight = 16.sp,
         platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true)
     )
-    val iconSize = 22.dp
-    val sidePad = 16.dp
+    val iconSize = 20.dp
+    val sidePad = 18.dp
     val spec = liquidSpring()
 
     val capsuleWidths = items.map { item ->
@@ -482,7 +482,7 @@ fun LiquidFloatingNavBar(
             Canvas(Modifier.matchParentSize()) {
                 if (items.isEmpty() || animW <= 0f) return@Canvas
                 val slot = size.width / items.size
-                val capsuleH = 48.dp.toPx()
+                val capsuleH = 52.dp.toPx()
                 val center = if (rtl) size.width - (pos + 0.5f) * slot else (pos + 0.5f) * slot
                 val left = center - animW / 2f
                 val top = (size.height - capsuleH) / 2f
@@ -536,9 +536,9 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
             item.icon,
             contentDescription = item.label,
             tint = if (selected) d.ink else d.muted.copy(alpha = 0.92f),
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(20.dp)
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(2.dp))
         Text(
             item.label,
             style = MaterialTheme.typography.labelSmall.copy(
