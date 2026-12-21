@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
@@ -344,17 +345,22 @@ private fun ModeRow(mode: HideMode, onPick: (HideMode) -> Unit) {
     ) {
         HideMode.values().forEach { m ->
             val on = m == mode
+            val bg = when {
+                on -> d.primary.copy(alpha = if (d.dark) 0.28f else 0.16f)
+                d.dark -> Color.White.copy(alpha = 0.12f)
+                else -> d.surface.copy(alpha = 0.75f)
+            }
             Box(
                 Modifier
                     .clip(RoundedCornerShape(50))
-                    .background(if (on) d.primary.copy(alpha = 0.16f) else d.surface.copy(alpha = 0.5f))
+                    .background(bg)
                     .clickable { onPick(m) }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Text(
                     m.label,
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (on) d.ink else d.muted
+                    color = if (on) d.ink else if (d.dark) Color.White.copy(alpha = 0.88f) else d.ink.copy(alpha = 0.78f)
                 )
             }
         }
