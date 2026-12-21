@@ -442,15 +442,9 @@ fun LiquidFloatingNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val a11y = LocalA11y.current
-    val density = LocalDensity.current
-    val bounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, androidx.compose.ui.geometry.Rect>() }
-    var barHeight by remember { mutableStateOf(0) }
-    val target = bounds[selectedIndex] ?: androidx.compose.ui.geometry.Rect.Zero
-    val indicatorHeight = 56.dp
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val spec = liquidSpring()
-    val indX by animateFloatAsState(targetValue = target.left, animationSpec = spec, label = "navX")
-    val indW by animateFloatAsState(targetValue = target.width, animationSpec = spec, label = "navW")
+    val pos by animateFloatAsState(targetValue = selectedIndex.toFloat(), animationSpec = spec, label = "navPos")
 
     LiquidGlassCard(
         d,
@@ -466,42 +460,42 @@ fun LiquidFloatingNavBar(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 7.dp)
-                .onSizeChanged { barHeight = it.height }
         ) {
-            if (indW > 0f && barHeight > 0) {
-                val indH = with(density) { indicatorHeight.toPx() }
-                Box(
-                    Modifier
-                        .absoluteOffset { IntOffset(indX.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
-                        .width(with(density) { indW.toDp() })
-                        .height(indicatorHeight)
-                        .shadow(
-                            elevation = 7.dp,
-                            shape = RoundedCornerShape(50),
-                            ambientColor = Color.Black.copy(alpha = if (d.dark) 0.5f else 0.16f),
-                            spotColor = Color.Black.copy(alpha = if (d.dark) 0.55f else 0.22f)
-                        )
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = if (d.dark) 0.24f else 0.92f))
-                        .border(
-                            1.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = if (d.dark) 0.35f else 0.95f),
-                                    Color.White.copy(alpha = if (d.dark) 0.06f else 0.35f)
-                                )
-                            ),
-                            RoundedCornerShape(50)
-                        )
+            Canvas(Modifier.matchParentSize()) {
+                if (items.isEmpty()) return@Canvas
+                val slot = size.width / items.size
+                val inset = 7.dp.toPx()
+                val capsuleH = 54.dp.toPx()
+                val start = if (rtl) size.width - (pos + 1f) * slot else pos * slot
+                val top = (size.height - capsuleH) / 2f
+                val w = (slot - inset * 2f).coerceAtLeast(0f)
+                val radius = androidx.compose.ui.geometry.CornerRadius(capsuleH / 2f)
+                drawRoundRect(
+                    color = Color.Black.copy(alpha = if (d.dark) 0.30f else 0.10f),
+                    topLeft = Offset(start + inset, top + 2.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    cornerRadius = radius
+                )
+                drawRoundRect(
+                    color = Color.White.copy(alpha = if (d.dark) 0.22f else 0.92f),
+                    topLeft = Offset(start + inset, top),
+                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    cornerRadius = radius
+                )
+                drawRoundRect(
+                    color = Color.White.copy(alpha = if (d.dark) 0.34f else 0.95f),
+                    topLeft = Offset(start + inset, top),
+                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    cornerRadius = radius,
+                    style = Stroke(width = 1.dp.toPx())
                 )
             }
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 items.forEachIndexed { i, item ->
-                    Box(Modifier.onGloballyPositioned { c -> bounds[i] = c.boundsInParent() }) {
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         NavSlot(d, item, i == selectedIndex) { onSelect(i) }
                     }
                 }
