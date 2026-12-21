@@ -1,18 +1,19 @@
-# Next (engine: stage 1 shipped, stage 2 next)
+# Next (stage 3 shipped, stage 4 next)
 
-Shipped v1.4.2 (release v1.0.34, versionCode 20):
-- `data/Srs.kt`: per-ayah state (reps, lapses, hints, interval, nextDue), derived score, ladder
-  1/2/4/7/14/30/60/120/240, make-up debt, MIN_SURVIVAL=8, `WirdBuilder` ranking, `SrsStore` JSON
-  (`files/srs.json`), `WirdSeed.run()` called in MainActivity after demo seeding.
-- `ui/WirdScreen.kt`: «ورد المراجعة» (hidden dots -> tap reveals + records a hint, ثبت / تعثر buttons,
-  progress "الآية N من M", debt line) + `WirdCard` on HomeGlass.
-- Routing: `Dest.Wird`, initial screen key `wird`, screenshots 12_wird / 13_wird_night in the workflow.
+Shipped:
+- v1.4.2 (v1.0.34): SRS engine + «ورد المراجعة» screen + home card.
+- v1.5.3 (v1.0.39): hide modes (الآية / أول حرف / كلمات مختارة), mutashabihat detection, dark chip contrast.
+- v1.6.0 (v1.0.40): A/B recording per ayah in the wird screen; mutashabihat now underline-only on the
+  4 rarest shared words (`Similars.distinctiveShared`).
+- v1.6.1 (v1.0.41): تسميع by speech recognition, ported from Masira (`audio/Tasmee.kt`), on-device first,
+  `SpeechConsent` (SharedPreferences `hafizoon_speech`) with an AlertDialog before any online recognition.
 
-Stage 2 next (then 3, then 4):
-1. Hiding modes inside WirdScreen: hide selected words, first-letter-of-word mode, متشابهات in a light
-   colour with a comparison card on error. Reading mode stays free of hiding controls.
-2. Audio: range repeat with a silence gap measured from the recitation's own duration; A/B local recording.
-3. Error log: most-missed ayahs playable as one continuous audio list.
-4. Polish the Wird screen visually (it is a single card + two buttons today).
+Stage 4 next:
+1. Error log: ayahs with the most lapses/hints, playable as one continuous audio list.
+2. Settings entry for the speech-consent choice (currently asked once on first use, stored in prefs).
+3. Optional: grade suggestion from the tasmee result (auto-suggest ثبت/تعثر, still his tap).
 
-Housekeeping: no PAT is live (last one deleted and verified 401); no cloud browser lease open.
+Notes:
+- The emulator has no microphone, so the recognition path cannot be verified in CI screenshots; only
+  the UI and the consent dialog can. Say so when reporting.
+- Housekeeping: the temporary PAT (hafizoon-v150) is still live in GitHub settings; delete it and verify 401.
