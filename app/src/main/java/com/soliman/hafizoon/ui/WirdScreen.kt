@@ -38,6 +38,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.soliman.hafizoon.data.ArabicText
@@ -243,6 +244,15 @@ fun WirdScreen(
                                 }
                             )
 
+                            if (mode == HideMode.Words) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    if (similarWordsHint(similars)) "الكلمات المسطّرة بتتشابه مع آية تانية — اضغط أي كلمة تخفيها"
+                                    else "اضغط على أي كلمة تخفيها، واضغط عليها تاني تكشفها",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = d.muted
+                                )
+                            }
                             Spacer(Modifier.height(10.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -355,8 +365,9 @@ private fun AyahBody(
 ) {
     val d = LocalDirection.current
     val similarWords = remember(text, similars) {
-        if (similars.isEmpty()) emptySet()
-        else similars.flatMap { Similars.sharedWords(text, it.text) }.toSet()
+        val best = similars.firstOrNull()
+        if (best == null || best.ratio >= 0.95f) emptySet()
+        else Similars.sharedWords(text, best.text)
     }
 
     if (mode != HideMode.Words && !revealed) {
@@ -414,7 +425,14 @@ private fun AyahBody(
                 val end = length
                 ranges.add(intArrayOf(start, end))
                 if (mode == HideMode.Words && similarWords.contains(ArabicText.normalize(wd.text))) {
-                    addStyle(SpanStyle(background = d.accent.copy(alpha = 0.24f)), start, end)
+                    addStyle(
+                        SpanStyle(
+                            background = d.accent.copy(alpha = if (d.dark) 0.22f else 0.13f),
+                            textDecoration = TextDecoration.Underline
+                        ),
+                        start,
+                        end
+                    )
                 }
                 if (mode == HideMode.Words && hidden.contains(i)) {
                     addStyle(SpanStyle(color = d.muted), start, end)
@@ -444,6 +462,9 @@ private fun AyahBody(
             .padding(vertical = 4.dp)
     )
 }
+
+private fun similarWordsHint(similars: List<Similar>): Boolean =
+    similars.firstOrNull()?.let { it.ratio < 0.95f } ?: false
 
 @Composable
 private fun CompareCard(quran: Quran, similars: List<Similar>, onDismiss: () -> Unit) {
