@@ -15,3 +15,9 @@ Next run, in order:
    متشابهات highlighted with a comparison card on error. Reading mode stays free of hiding controls.
 5. Stage 3 audio: range repeat with silence gap = recitation duration, A/B recording.
 6. Stage 4: error log (most-missed ayahs) playable as one continuous audio list.
+
+## Housekeeping owed
+- Temporary GitHub PAT used for this cycle is still alive and must be deleted (GitHub settings > tokens),
+  then verified 401.
+- Cloud browser lease `L-qnxsa5gmlkiviyirindso5la76roeoic` (config-h) is still open; report its github.com
+  outcome and release it.
