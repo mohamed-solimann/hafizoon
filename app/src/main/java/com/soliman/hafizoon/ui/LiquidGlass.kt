@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -482,7 +482,7 @@ fun LiquidFloatingNavBar(
                 val indH = with(density) { indicatorHeight.toPx() }
                 Box(
                     Modifier
-                        .offset { IntOffset(x.value.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
+                        .absoluteOffset { IntOffset(x.value.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
                         .width(with(density) { w.value.toDp() })
                         .height(indicatorHeight)
                         .clip(RoundedCornerShape(50))
@@ -529,7 +529,7 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
             item.icon,
             contentDescription = item.label,
             tint = if (selected) d.ink else d.muted.copy(alpha = 0.92f),
-            modifier = Modifier.size(21.dp)
+            modifier = Modifier.size(22.dp)
         )
         Spacer(Modifier.height(4.dp))
         Text(
