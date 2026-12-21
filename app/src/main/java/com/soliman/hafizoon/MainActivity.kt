@@ -25,10 +25,10 @@ class MainActivity : ComponentActivity() {
         val quran = Quran(applicationContext)
         val hafiz = Hafiz(applicationContext)
         val srs = SrsStore(applicationContext)
-        WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews)
 
         val demo = intent?.getStringExtra("demo") == "1"
         if (demo) Demo.seed(hafiz, quran, Dates.today())
+        WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews)
 
         val screen = intent?.getStringExtra("screen")
         val forced = intent?.getStringExtra("theme")
