@@ -26,15 +26,21 @@ class MainActivity : ComponentActivity() {
         if (demo) Demo.seed(hafiz, quran, Dates.today())
 
         val screen = intent?.getStringExtra("screen")
-        val direction = directionById(intent?.getStringExtra("theme"))
-        window.statusBarColor = direction.bg.value.toInt()
-        window.navigationBarColor = direction.bg.value.toInt()
-        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = !direction.dark
-            isAppearanceLightNavigationBars = !direction.dark
-        }
+        val forced = intent?.getStringExtra("theme")
 
         setContent {
+            val settings = hafiz.settings
+            val direction = if (forced != null) directionById(forced)
+            else if (settings.darkMode) com.soliman.hafizoon.ui.DirGlassDark
+            else com.soliman.hafizoon.ui.DirGlassLight
+            androidx.compose.runtime.SideEffect {
+                window.statusBarColor = direction.bg.value.toInt()
+                window.navigationBarColor = direction.bg.value.toInt()
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !direction.dark
+                    isAppearanceLightNavigationBars = !direction.dark
+                }
+            }
             CompositionLocalProvider(
                 LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalDirection provides direction

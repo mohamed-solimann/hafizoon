@@ -112,6 +112,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 .fillMaxSize()
                 .padding(bottom = padding.calculateBottomPadding())
         ) {
+            if (dir.look == Look.Glass) GlassBackground(dir) { }
             when (val d = current) {
                 is Dest.Home -> if (dir.look == Look.Glass) HomeGlass(
                     hafiz = hafiz,

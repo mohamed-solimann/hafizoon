@@ -132,8 +132,8 @@ val DirGlassLight = Direction(
     bg = Color(0xFFF4ECDA),
     surface = Color(0x33FFFFFF),
     surfaceAlt = Color(0x22FFFFFF),
-    ink = Color(0xFF17251E),
-    muted = Color(0xFF6E6350),
+    ink = Color(0xFF13211A),
+    muted = Color(0xFF544A38),
     primary = Color(0xFF0E3B2E),
     onPrimary = Color(0xFFF9F3E4),
     accent = Color(0xFFB08D3F),
@@ -173,6 +173,37 @@ val DirGlassDark = Direction(
 val DIRECTIONS = listOf(DirClassic, DirModern, DirNight, DirGlassLight, DirGlassDark)
 
 val LocalDirection = staticCompositionLocalOf { DirClassic }
+
+/** Colours for the screens that were written before the design system: same names, theme-aware. */
+data class Pal(
+    val bg: Color,
+    val surface: Color,
+    val surfaceAlt: Color,
+    val ink: Color,
+    val muted: Color,
+    val primary: Color,
+    val onPrimary: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val line: Color,
+    val rose: Color
+)
+
+fun palOf(d: Direction): Pal = Pal(
+    bg = d.bg,
+    surface = d.surface,
+    surfaceAlt = d.surfaceAlt,
+    ink = d.ink,
+    muted = d.muted,
+    primary = d.primary,
+    onPrimary = d.onPrimary,
+    accent = d.accent,
+    onAccent = d.onAccent,
+    line = d.line,
+    rose = Color(0xFFC0604C)
+)
+
+val LocalPal = staticCompositionLocalOf { palOf(DirClassic) }
 
 fun directionById(id: String?): Direction =
     DIRECTIONS.firstOrNull { it.id == id } ?: DirClassic
@@ -244,5 +275,7 @@ fun HafizoonTheme(direction: Direction = LocalDirection.current, content: @Compo
         labelMedium = TextStyle(fontFamily = direction.body, fontWeight = FontWeight.Medium, fontSize = 12.sp),
         labelSmall = TextStyle(fontFamily = direction.body, fontWeight = FontWeight.Medium, fontSize = 10.sp)
     )
-    MaterialTheme(colorScheme = scheme, typography = base) { content() }
+    androidx.compose.runtime.CompositionLocalProvider(LocalPal provides palOf(direction)) {
+        MaterialTheme(colorScheme = scheme, typography = base) { content() }
+    }
 }

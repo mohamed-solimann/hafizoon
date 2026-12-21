@@ -54,11 +54,11 @@ fun PlanScreen(
     onBack: () -> Unit,
     onStartMemorize: (Portion) -> Unit
 ) {
+    val pal = LocalPal.current
     val plan = hafiz.plan
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
         HeaderBar(
             title = "خطة الحفظ",
@@ -75,6 +75,7 @@ fun PlanScreen(
 
 @Composable
 private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
+    val pal = LocalPal.current
     var kind by remember { mutableStateOf("surah") }
     var surah by remember { mutableStateOf(1) }
     var from by remember { mutableStateOf(1) }
@@ -121,21 +122,21 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
             SoftCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("الجزء $juz", style = MaterialTheme.typography.titleMedium, color = Ink)
+                        Text("الجزء $juz", style = MaterialTheme.typography.titleMedium, color = pal.ink)
                         Text(
                             "من ${quran.surah(quran.juzs[juz - 1].startSurah).name} ${quran.juzs[juz - 1].startAyah} إلى ${quran.surah(quran.juzs[juz - 1].endSurah).name} ${quran.juzs[juz - 1].endAyah}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = pal.muted
                         )
                     }
                     Surface(
-                        color = Green,
+                        color = pal.primary,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.clickable { showJuzPicker = true }
                     ) {
                         Text(
                             "تغيير",
-                            color = Cream,
+                            color = pal.bg,
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
@@ -150,22 +151,22 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
                         Text(
                             quran.surah(surah).name,
                             style = MaterialTheme.typography.titleMedium,
-                            color = Ink
+                            color = pal.ink
                         )
                         Text(
                             "$ayahCount آية",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = pal.muted
                         )
                     }
                     Surface(
-                        color = Green,
+                        color = pal.primary,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier.clickable { showSurahPicker = true }
                     ) {
                         Text(
                             "تغيير",
-                            color = Cream,
+                            color = pal.bg,
                             style = MaterialTheme.typography.labelMedium,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
@@ -179,13 +180,13 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
             SoftCard {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("من الآية", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                        Text("من الآية", style = MaterialTheme.typography.bodyMedium, color = pal.ink)
                         Spacer(Modifier.weight(1f))
                         Stepper(from, 1, to) { from = it }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("إلى الآية", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                        Text("إلى الآية", style = MaterialTheme.typography.bodyMedium, color = pal.ink)
                         Spacer(Modifier.weight(1f))
                         Stepper(to, from, ayahCount) { to = it }
                     }
@@ -193,7 +194,7 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
                     Text(
                         "${to - from + 1} آية في النطاق",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                 }
             }
@@ -203,7 +204,7 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
         SoftCard {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("الورد اليومي", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                    Text("الورد اليومي", style = MaterialTheme.typography.bodyMedium, color = pal.ink)
                     Spacer(Modifier.weight(1f))
                     Stepper(perDay, 1, 40) { perDay = it }
                 }
@@ -221,21 +222,21 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(title, style = MaterialTheme.typography.titleMedium, color = Ink)
+                        Text(title, style = MaterialTheme.typography.titleMedium, color = pal.ink)
                         Text(
                             "${previewPortions.map { it.date }.distinct().size} يوم • يبدأ اليوم وينتهي ${Dates.pretty(previewPortions.lastOrNull()?.date ?: Dates.today())}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = pal.muted
                         )
                     }
                     Ring(
                         progress = 0f,
                         size = 46.dp,
                         stroke = 5.dp,
-                        color = GoldSoft,
-                        track = CreamDeep
+                        color = pal.accent.copy(alpha = 0.22f),
+                        track = pal.surfaceAlt
                     ) {
-                        Text("${previewPortions.sumOf { it.to - it.from + 1 }}", color = Green, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("${previewPortions.sumOf { it.to - it.from + 1 }}", color = pal.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -249,19 +250,19 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
                         Text(
                             Dates.pretty(p.date),
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted,
+                            color = pal.muted,
                             modifier = Modifier.width(64.dp)
                         )
                         Text(
                             quran.rangeText(p.surah, p.from, p.to),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Ink,
+                            color = pal.ink,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
                             "${p.to - p.from + 1} آية",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = pal.muted
                         )
                     }
                 }
@@ -269,7 +270,7 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
                     Text(
                         "و${previewPortions.size - 4} مقطع آخر…",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted,
+                        color = pal.muted,
                         modifier = Modifier.padding(top = 6.dp)
                     )
                 }
@@ -278,7 +279,7 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
 
         Spacer(Modifier.height(18.dp))
         Surface(
-            color = Green,
+            color = pal.primary,
             shape = RoundedCornerShape(50),
             modifier = Modifier
                 .fillMaxWidth()
@@ -297,7 +298,7 @@ private fun PlanSetup(hafiz: Hafiz, quran: Quran) {
         ) {
             Text(
                 "ابدأ الخطة",
-                color = Cream,
+                color = pal.bg,
                 style = MaterialTheme.typography.titleMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
@@ -381,6 +382,7 @@ private fun PlanOverview(
     plan: Plan,
     onStartMemorize: (Portion) -> Unit
 ) {
+    val pal = LocalPal.current
     var confirmNew by remember { mutableStateOf(false) }
     val today = Dates.today()
     val progress = if (plan.totalAyahs == 0) 0f else plan.doneAyahs.toFloat() / plan.totalAyahs
@@ -395,23 +397,23 @@ private fun PlanOverview(
             SoftCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(plan.title, style = MaterialTheme.typography.titleLarge, color = Ink)
+                        Text(plan.title, style = MaterialTheme.typography.titleLarge, color = pal.ink)
                         Spacer(Modifier.height(2.dp))
                         Text(
                             "${plan.days} يوم • ${plan.totalAyahs} آية • ${plan.perDay} آية/يوم",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Muted
+                            color = pal.muted
                         )
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Pill("تم ${plan.doneAyahs} آية")
-                            if (plan.lateCount > 0) Pill("متأخر ${plan.lateCount}", bg = Color(0xFFF6DED6), fg = Rose)
+                            if (plan.lateCount > 0) Pill("متأخر ${plan.lateCount}", bg = Color(0xFFF6DED6), fg = pal.rose)
                         }
                     }
-                    Ring(progress = progress, size = 72.dp, stroke = 8.dp, color = Gold, track = CreamDeep) {
+                    Ring(progress = progress, size = 72.dp, stroke = 8.dp, color = pal.accent, track = pal.surfaceAlt) {
                         Text(
                             "${(progress * 100).toInt()}%",
-                            color = Green,
+                            color = pal.primary,
                             style = MaterialTheme.typography.labelMedium
                         )
                     }
@@ -422,7 +424,7 @@ private fun PlanOverview(
                 val next = hafiz.nextPortions().firstOrNull()
                 if (next != null) {
                     Surface(
-                        color = Green,
+                        color = pal.primary,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(1f)
@@ -430,7 +432,7 @@ private fun PlanOverview(
                     ) {
                         Text(
                             "ورد اليوم",
-                            color = Cream,
+                            color = pal.bg,
                             style = MaterialTheme.typography.labelLarge,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -440,7 +442,7 @@ private fun PlanOverview(
                     }
                 }
                 Surface(
-                    color = CreamDeep,
+                    color = pal.surfaceAlt,
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .weight(1f)
@@ -448,7 +450,7 @@ private fun PlanOverview(
                 ) {
                     Text(
                         "خطة جديدة",
-                        color = Green,
+                        color = pal.primary,
                         style = MaterialTheme.typography.labelLarge,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -471,7 +473,7 @@ private fun PlanOverview(
                     .background(
                         when {
                             p.done -> Color(0x140C3B2E)
-                            isToday -> GoldSoft
+                            isToday -> pal.accent.copy(alpha = 0.22f)
                             else -> Color.White
                         }
                     )
@@ -483,20 +485,20 @@ private fun PlanOverview(
                     modifier = Modifier
                         .size(28.dp)
                         .clip(CircleShape)
-                        .background(if (p.done) Green else CreamDeep),
+                        .background(if (p.done) pal.primary else pal.surfaceAlt),
                     contentAlignment = Alignment.Center
                 ) {
                     if (p.done) {
                         Icon(
                             Ico.Check,
                             contentDescription = null,
-                            tint = Cream,
+                            tint = pal.bg,
                             modifier = Modifier.size(16.dp)
                         )
                     } else {
                         Text(
                             "${p.to - p.from + 1}",
-                            color = Green,
+                            color = pal.primary,
                             style = MaterialTheme.typography.labelSmall
                         )
                     }
@@ -506,19 +508,19 @@ private fun PlanOverview(
                     Text(
                         quran.rangeText(p.surah, p.from, p.to),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (p.done) Muted else Ink
+                        color = if (p.done) pal.muted else pal.ink
                     )
                     Text(
                         "${Dates.pretty(p.date)} • ${Dates.weekday(p.date)}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                 }
                 when {
-                    p.done -> Pill("تم", bg = GoldSoft, fg = Green)
-                    late -> Pill("متأخر", bg = Color(0xFFF6DED6), fg = Rose)
+                    p.done -> Pill("تم", bg = pal.accent.copy(alpha = 0.22f), fg = pal.primary)
+                    late -> Pill("متأخر", bg = Color(0xFFF6DED6), fg = pal.rose)
                     isToday -> Pill("اليوم")
-                    else -> Text("—", color = Muted, style = MaterialTheme.typography.bodySmall)
+                    else -> Text("—", color = pal.muted, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -540,28 +542,30 @@ private fun PlanOverview(
                 TextButton(onClick = {
                     confirmNew = false
                     hafiz.archivePlan()
-                }) { Text("نعم، ابدأ من جديد", color = Green) }
+                }) { Text("نعم، ابدأ من جديد", color = pal.primary) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmNew = false }) { Text("إلغاء", color = Muted) }
+                TextButton(onClick = { confirmNew = false }) { Text("إلغاء", color = pal.muted) }
             },
-            containerColor = Cream
+            containerColor = pal.bg
         )
     }
 }
 
 @Composable
 fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val pal = LocalPal.current
     Surface(
-        color = if (selected) Green else Color.White,
+        color = if (selected) pal.primary else Color.White,
         shape = RoundedCornerShape(50),
         modifier = Modifier
-            .border(1.dp, if (selected) Green else Line, RoundedCornerShape(50))
+            .border(1.dp, if (selected) pal.primary else pal.line, RoundedCornerShape(50))
             .clickable { onClick() }
     ) {
+    val pal = LocalPal.current
         Text(
             label,
-            color = if (selected) Cream else Ink,
+            color = if (selected) pal.bg else pal.ink,
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
         )
@@ -570,18 +574,23 @@ fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun JuzPickerDialog(quran: Quran, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+    val pal = LocalPal.current
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(24.dp), color = Cream) {
+    val pal = LocalPal.current
+        Surface(shape = RoundedCornerShape(24.dp), color = pal.bg) {
+    val pal = LocalPal.current
             Column(Modifier.padding(16.dp)) {
+    val pal = LocalPal.current
                 Row(verticalAlignment = Alignment.CenterVertically) {
+    val pal = LocalPal.current
                     Text(
                         "اختر الجزء",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Ink,
+                        color = pal.ink,
                         modifier = Modifier.weight(1f)
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(Ico.Close, contentDescription = "إغلاق", tint = Muted)
+                        Icon(Ico.Close, contentDescription = "إغلاق", tint = pal.muted)
                     }
                 }
                 LazyColumn(Modifier.height(380.dp)) {
@@ -602,21 +611,21 @@ private fun JuzPickerDialog(quran: Quran, onDismiss: () -> Unit, onPick: (Int) -
                                 modifier = Modifier
                                     .size(30.dp)
                                     .clip(CircleShape)
-                                    .background(CreamDeep),
+                                    .background(pal.surfaceAlt),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("$n", style = MaterialTheme.typography.labelSmall, color = Green)
+                                Text("$n", style = MaterialTheme.typography.labelSmall, color = pal.primary)
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text("الجزء $n", style = MaterialTheme.typography.bodyLarge, color = Ink)
+                                Text("الجزء $n", style = MaterialTheme.typography.bodyLarge, color = pal.ink)
                                 Text(
                                     "${quran.surah(j.startSurah).name} ${j.startAyah} - ${quran.surah(j.endSurah).name} ${j.endAyah}",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Muted
+                                    color = pal.muted
                                 )
                             }
-                            Icon(Ico.ChevronLeft, contentDescription = null, tint = Muted)
+                            Icon(Ico.ChevronLeft, contentDescription = null, tint = pal.muted)
                         }
                     }
                 }

@@ -49,13 +49,13 @@ fun SetsScreen(
     onBack: () -> Unit,
     onOpenSet: (AyahSet) -> Unit
 ) {
+    val pal = LocalPal.current
     var showAdd by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<AyahSet?>(null) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
         HeaderBar(
             title = "آياتي",
@@ -66,11 +66,11 @@ fun SetsScreen(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(Gold)
+                        .background(pal.accent)
                         .clickable { showAdd = true },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Ico.Add, contentDescription = "إضافة", tint = Green)
+                    Icon(Ico.Add, contentDescription = "إضافة", tint = pal.primary)
                 }
             }
         )
@@ -96,7 +96,7 @@ fun SetsScreen(
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, Line, RoundedCornerShape(16.dp))
+                            .border(1.dp, pal.line, RoundedCornerShape(16.dp))
                             .clickable { onOpenSet(set) }
                     ) {
                         Row(
@@ -107,22 +107,22 @@ fun SetsScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (set.memorized) GoldSoft else CreamDeep),
+                                    .background(if (set.memorized) pal.accent.copy(alpha = 0.22f) else pal.surfaceAlt),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("۞", color = Green, fontSize = 18.sp)
+                                Text("۞", color = pal.primary, fontSize = 18.sp)
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     quran.rangeText(set.surah, set.from, set.to),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = Ink
+                                    color = pal.ink
                                 )
                                 Text(
                                     if (set.memorized) "محفوظة • تُراجع تلقائيًا" else "${set.count} آية • لم تُحفظ بعد",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Muted
+                                    color = pal.muted
                                 )
                             }
                             Box(
@@ -139,7 +139,7 @@ fun SetsScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-                            Icon(Ico.ChevronLeft, contentDescription = null, tint = Muted)
+                            Icon(Ico.ChevronLeft, contentDescription = null, tint = pal.muted)
                         }
                     }
                 }
@@ -174,12 +174,12 @@ fun SetsScreen(
                 TextButton(onClick = {
                     hafiz.deleteSet(del.id)
                     deleting = null
-                }) { Text("حذف", color = Rose) }
+                }) { Text("حذف", color = pal.rose) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }) { Text("إلغاء", color = Muted) }
+                TextButton(onClick = { deleting = null }) { Text("إلغاء", color = pal.muted) }
             },
-            containerColor = Cream
+            containerColor = pal.bg
         )
     }
 }
@@ -190,6 +190,7 @@ private fun AddSetDialog(
     onDismiss: () -> Unit,
     onAdd: (Int, Int, Int) -> Unit
 ) {
+    val pal = LocalPal.current
     var surah by remember { mutableStateOf(1) }
     var from by remember { mutableStateOf(1) }
     var to by remember { mutableStateOf(5) }
@@ -210,7 +211,7 @@ private fun AddSetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Cream,
+        containerColor = pal.bg,
         title = { Text("آيات محددة", style = MaterialTheme.typography.titleMedium) },
         text = {
             Column {
@@ -219,7 +220,7 @@ private fun AddSetDialog(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, Line, RoundedCornerShape(14.dp))
+                        .border(1.dp, pal.line, RoundedCornerShape(14.dp))
                         .clickable { showPicker = true }
                 ) {
                     Row(
@@ -229,20 +230,20 @@ private fun AddSetDialog(
                         Text(
                             quran.surah(surah).name,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Ink,
+                            color = pal.ink,
                             modifier = Modifier.weight(1f)
                         )
-                        Text("تغيير", style = MaterialTheme.typography.labelMedium, color = GreenSoft)
+                        Text("تغيير", style = MaterialTheme.typography.labelMedium, color = pal.muted)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("من", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                    Text("من", style = MaterialTheme.typography.bodyMedium, color = pal.ink)
                     Spacer(Modifier.weight(1f))
                     Stepper(from, 1, to) { from = it }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("إلى", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                    Text("إلى", style = MaterialTheme.typography.bodyMedium, color = pal.ink)
                     Spacer(Modifier.weight(1f))
                     Stepper(to, from, count) { to = it }
                 }
@@ -250,17 +251,17 @@ private fun AddSetDialog(
                 Text(
                     "${to - from + 1} آية",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Muted
+                    color = pal.muted
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = { onAdd(surah, from, to) }) {
-                Text("إضافة", color = Green)
+                Text("إضافة", color = pal.primary)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء", color = Muted) }
+            TextButton(onClick = onDismiss) { Text("إلغاء", color = pal.muted) }
         }
     )
 }

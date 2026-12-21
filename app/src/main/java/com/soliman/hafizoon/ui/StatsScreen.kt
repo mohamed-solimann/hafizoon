@@ -36,6 +36,7 @@ import com.soliman.hafizoon.data.Quran
 
 @Composable
 fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
+    val pal = LocalPal.current
     val bySurah = hafiz.memorizedBySurah()
     val total = quran.totalAyahs()
     val memorized = hafiz.memorizedAyahs()
@@ -43,7 +44,6 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
         HeaderBar(title = "تقدمك", subtitle = "كل آية تحفظها تبقى معك", onBack = onBack)
         Column(
@@ -57,7 +57,7 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(22.dp))
-                    .background(Brush.horizontalGradient(listOf(Green, GreenSoft)))
+                    .background(Brush.horizontalGradient(listOf(pal.primary, pal.muted)))
                     .padding(18.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -71,7 +71,7 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                         Icon(
                             Ico.Flame,
                             contentDescription = null,
-                            tint = Gold,
+                            tint = pal.accent,
                             modifier = Modifier.size(26.dp)
                         )
                     }
@@ -80,7 +80,7 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                         Text(
                             "${hafiz.streak()} يوم متصل",
                             style = MaterialTheme.typography.titleLarge,
-                            color = Cream
+                            color = pal.bg
                         )
                         Text(
                             "${hafiz.doneDays()} يوم مكتمل من أصل ${hafiz.days.size} يوم مسجّل",
@@ -123,10 +123,10 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(
                                             when {
-                                                log == null -> CreamDeep
-                                                log.done -> Green
-                                                log.ayahs > 0 || log.reviews > 0 -> Gold
-                                                else -> CreamDeep
+                                                log == null -> pal.surfaceAlt
+                                                log.done -> pal.primary
+                                                log.ayahs > 0 || log.reviews > 0 -> pal.accent
+                                                else -> pal.surfaceAlt
                                             }
                                         )
                                 )
@@ -138,8 +138,8 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("منذ أسبوعين", style = MaterialTheme.typography.bodySmall, color = Muted)
-                        Text("اليوم", style = MaterialTheme.typography.bodySmall, color = Muted)
+                        Text("منذ أسبوعين", style = MaterialTheme.typography.bodySmall, color = pal.muted)
+                        Text("اليوم", style = MaterialTheme.typography.bodySmall, color = pal.muted)
                     }
                 }
             }
@@ -151,10 +151,10 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                         Text(
                             "$memorized",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = Green
+                            color = pal.primary
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("من $total آية", style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        Text("من $total آية", style = MaterialTheme.typography.bodyMedium, color = pal.muted)
                         Spacer(Modifier.weight(1f))
                         Pill("${(memorized * 100 / total)}%")
                     }
@@ -165,8 +165,8 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(50)),
-                        color = Gold,
-                        trackColor = CreamDeep
+                        color = pal.accent,
+                        trackColor = pal.surfaceAlt
                     )
                 }
             }
@@ -177,7 +177,7 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                     Text(
                         "لم تبدأ الحفظ بعد. ابدأ خطتك الأولى من شاشة الخطة.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Muted,
+                        color = pal.muted,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -194,13 +194,13 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                             Text(
                                 s.name,
                                 style = MaterialTheme.typography.titleSmall,
-                                color = Ink,
+                                color = pal.ink,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 "$count / ${s.ayahs.size}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Muted
+                                color = pal.muted
                             )
                         }
                         Spacer(Modifier.height(4.dp))
@@ -210,8 +210,8 @@ fun StatsScreen(hafiz: Hafiz, quran: Quran, onBack: () -> Unit) {
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(50)),
-                            color = GreenSoft,
-                            trackColor = CreamDeep
+                            color = pal.muted,
+                            trackColor = pal.surfaceAlt
                         )
                     }
                 }

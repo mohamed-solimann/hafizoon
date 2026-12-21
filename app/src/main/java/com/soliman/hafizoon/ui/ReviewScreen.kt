@@ -55,6 +55,7 @@ fun ReviewScreen(
     onBack: () -> Unit,
     onOpenItem: (ReviewItem) -> Unit
 ) {
+    val pal = LocalPal.current
     val due = hafiz.dueReviews()
     val near = due.filter { !it.far }
     val far = due.filter { it.far }
@@ -66,7 +67,6 @@ fun ReviewScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
         HeaderBar(
             title = "المراجعة",
@@ -119,19 +119,19 @@ fun ReviewScreen(
                             Text(
                                 Dates.pretty(item.nextReview),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Muted,
+                                color = pal.muted,
                                 modifier = Modifier.width(64.dp)
                             )
                             Text(
                                 quran.rangeText(item.surah, item.from, item.to),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Ink,
+                                color = pal.ink,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 "${item.count} آية",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Muted
+                                color = pal.muted
                             )
                         }
                     }
@@ -144,12 +144,13 @@ fun ReviewScreen(
 
 @Composable
 private fun ReviewRowCard(quran: Quran, item: ReviewItem, onClick: () -> Unit) {
+    val pal = LocalPal.current
     Surface(
         color = Color.White,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Line, RoundedCornerShape(16.dp))
+            .border(1.dp, pal.line, RoundedCornerShape(16.dp))
             .clickable { onClick() }
     ) {
         Row(
@@ -160,25 +161,25 @@ private fun ReviewRowCard(quran: Quran, item: ReviewItem, onClick: () -> Unit) {
                 modifier = Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(GoldSoft),
+                    .background(pal.accent.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text("${item.count}", color = Green, style = MaterialTheme.typography.labelMedium)
+                Text("${item.count}", color = pal.primary, style = MaterialTheme.typography.labelMedium)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     quran.rangeText(item.surah, item.from, item.to),
                     style = MaterialTheme.typography.titleSmall,
-                    color = Ink
+                    color = pal.ink
                 )
                 Text(
                     "المرحلة ${item.stage + 1} • آخر مراجعة ${Dates.pretty(item.lastReview)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Muted
+                    color = pal.muted
                 )
             }
-            Icon(Ico.ChevronLeft, contentDescription = null, tint = Muted)
+            Icon(Ico.ChevronLeft, contentDescription = null, tint = pal.muted)
         }
     }
 }
@@ -191,6 +192,7 @@ fun ReviewFlowScreen(
     onBack: () -> Unit,
     onGraded: () -> Unit
 ) {
+    val pal = LocalPal.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = remember { Player(ctx) }
@@ -206,7 +208,6 @@ fun ReviewFlowScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
         HeaderBar(
             title = quran.rangeText(item.surah, item.from, item.to),
@@ -217,7 +218,7 @@ fun ReviewFlowScreen(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(CircleShape)
-                        .background(if (hidden) Gold else Color(0x22FFFFFF))
+                        .background(if (hidden) pal.accent else Color(0x22FFFFFF))
                         .clickable {
                             hidden = !hidden
                         },
@@ -225,7 +226,7 @@ fun ReviewFlowScreen(
                 ) {
                     Text(
                         if (hidden) "أظهر" else "أخفِ",
-                        color = if (hidden) Green else Cream,
+                        color = if (hidden) pal.primary else pal.bg,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
@@ -242,7 +243,7 @@ fun ReviewFlowScreen(
                 Text(
                     "اقرأ من ذاكرتك، ثم اكشف الآيات للتحقق.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Muted
+                    color = pal.muted
                 )
             }
             items(ayahs) { pair ->
@@ -251,7 +252,7 @@ fun ReviewFlowScreen(
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, Line, RoundedCornerShape(18.dp))
+                        .border(1.dp, pal.line, RoundedCornerShape(18.dp))
                 ) {
                     Column(Modifier.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -259,10 +260,10 @@ fun ReviewFlowScreen(
                                 modifier = Modifier
                                     .size(26.dp)
                                     .clip(CircleShape)
-                                    .background(CreamDeep),
+                                    .background(pal.surfaceAlt),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("${pair.first}", style = MaterialTheme.typography.labelSmall, color = Green)
+                                Text("${pair.first}", style = MaterialTheme.typography.labelSmall, color = pal.primary)
                             }
                             Spacer(Modifier.weight(1f))
                             IconButton(onClick = {
@@ -274,7 +275,7 @@ fun ReviewFlowScreen(
                                     }
                                 }
                             }) {
-                                Icon(Ico.Play, contentDescription = "تشغيل", tint = GreenSoft)
+                                Icon(Ico.Play, contentDescription = "تشغيل", tint = pal.muted)
                             }
                         }
                         Spacer(Modifier.height(4.dp))
@@ -283,11 +284,11 @@ fun ReviewFlowScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(CreamDeep)
+                                    .background(pal.surfaceAlt)
                                     .padding(vertical = 22.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("سمّع من ذاكرتك", style = MaterialTheme.typography.bodySmall, color = Muted)
+                                Text("سمّع من ذاكرتك", style = MaterialTheme.typography.bodySmall, color = pal.muted)
                             }
                         } else {
                             Text(
@@ -297,7 +298,7 @@ fun ReviewFlowScreen(
                                     lineHeight = 44.sp,
                                     fontWeight = FontWeight.Normal
                                 ),
-                                color = Ink,
+                                color = pal.ink,
                                 textAlign = TextAlign.Right,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -314,7 +315,7 @@ fun ReviewFlowScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Surface(
-                    color = Green,
+                    color = pal.primary,
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .weight(1f)
@@ -331,13 +332,13 @@ fun ReviewFlowScreen(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Ico.Check, contentDescription = null, tint = Cream, modifier = Modifier.size(18.dp))
+                        Icon(Ico.Check, contentDescription = null, tint = pal.bg, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("حفظتها", color = Cream, style = MaterialTheme.typography.labelLarge)
+                        Text("حفظتها", color = pal.bg, style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 Surface(
-                    color = CreamDeep,
+                    color = pal.surfaceAlt,
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
                         .weight(1f)
@@ -354,9 +355,9 @@ fun ReviewFlowScreen(
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Ico.Refresh, contentDescription = null, tint = Green, modifier = Modifier.size(18.dp))
+                        Icon(Ico.Refresh, contentDescription = null, tint = pal.primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("راجعها تاني", color = Green, style = MaterialTheme.typography.labelLarge)
+                        Text("راجعها تاني", color = pal.primary, style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }

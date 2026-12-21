@@ -139,7 +139,8 @@ data class Recording(
 data class AppSettings(
     val reciter: String = "alafasy",
     val repeat: Int = 1,
-    val hideDefault: Boolean = false
+    val hideDefault: Boolean = false,
+    val darkMode: Boolean = false
 )
 
 class Hafiz(context: Context) {
@@ -495,7 +496,7 @@ class Hafiz(context: Context) {
             root.put(
                 "settings",
                 JSONObject().put("reciter", settings.reciter).put("repeat", settings.repeat)
-                    .put("hideDefault", settings.hideDefault)
+                    .put("hideDefault", settings.hideDefault).put("darkMode", settings.darkMode)
             )
             file.writeText(root.toString())
         } catch (e: Exception) {
@@ -590,7 +591,8 @@ class Hafiz(context: Context) {
                 settings = AppSettings(
                     it.optString("reciter", "alafasy"),
                     it.optInt("repeat", 1),
-                    it.optBoolean("hideDefault", false)
+                    it.optBoolean("hideDefault", false),
+                    it.optBoolean("darkMode", false)
                 )
             }
         } catch (e: Exception) {

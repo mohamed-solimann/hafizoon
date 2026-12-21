@@ -43,7 +43,7 @@ val LocalBackdrop = staticCompositionLocalOf {
         base = listOf(Color(0xFFF6EEDC), Color(0xFFEFE3C8)),
         glowA = Color(0xFF1B6B4F),
         glowB = Color(0xFFC8A24A),
-        pattern = Color(0x0A0C3B2E),
+        pattern = Color(0x0F0C3B2E),
         dark = false
     )
 }
@@ -54,13 +54,13 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
         base = listOf(Color(0xFF0B1116), Color(0xFF060A0E)),
         glowA = Color(0xFF1E7A63),
         glowB = Color(0xFFDDB25C),
-        pattern = Color(0x0AFFFFFF),
+        pattern = Color(0x0FFFFFFF),
         dark = true
     ) else GlassBackdrop(
         base = listOf(Color(0xFFF7F0DE), Color(0xFFEFE2C6)),
         glowA = Color(0xFF1E6B50),
         glowB = Color(0xFFCBA455),
-        pattern = Color(0x0A0C3B2E),
+        pattern = Color(0x0F0C3B2E),
         dark = false
     )
     CompositionLocalProvider(LocalBackdrop provides bd) {
@@ -84,16 +84,31 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
                     radius = size.width * 0.85f,
                     center = Offset(size.width * 0.05f, size.height * 0.55f)
                 )
-                // faint geometric rule so the glass has something to soften
-                val step = size.width / 7f
-                var i = 0
-                while (i < 9) {
-                    val p = Path().apply {
-                        moveTo(-step, step * i)
-                        lineTo(size.width + step, step * i - step * 1.6f)
+                // faint lattice: circles and diagonals, the detail the glass refracts
+                val step = size.width / 5.2f
+                var gy = -step
+                while (gy < size.height + step) {
+                    var gx = -step
+                    while (gx < size.width + step) {
+                        drawCircle(
+                            color = bd.pattern,
+                            radius = step * 0.42f,
+                            center = Offset(gx, gy),
+                            style = Stroke(width = 1f)
+                        )
+                        gx += step
                     }
-                    drawPath(p, color = bd.pattern, style = Stroke(width = 0.9f))
-                    i++
+                    gy += step
+                }
+                var dy = -size.height
+                while (dy < size.height * 2) {
+                    drawLine(
+                        color = bd.pattern,
+                        start = Offset(0f, dy),
+                        end = Offset(size.width, dy + size.width * 0.55f),
+                        strokeWidth = 1f
+                    )
+                    dy += step * 1.6f
                 }
             }
             content()
@@ -118,7 +133,7 @@ fun GlassCard(
     val film = if (d.dark) {
         Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF)))
     } else {
-        Brush.verticalGradient(listOf(Color(0x5CFFFFFF), Color(0x24FFFFFF)))
+        Brush.verticalGradient(listOf(Color(0x66FFFFFF), Color(0x2EFFFFFF)))
     }
     val rim = Brush.linearGradient(
         listOf(

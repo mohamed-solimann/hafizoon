@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,39 +92,36 @@ fun HeaderBar(
     onBack: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null
 ) {
-    Box(
+    val p = LocalPal.current
+    val d = LocalDirection.current
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Green, GreenMid)))
-            .padding(horizontal = 18.dp, vertical = 16.dp)
+            .statusBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (onBack != null) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(Color(0x22FFFFFF))
-                        .clickable { onBack() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        Ico.Close,
-                        contentDescription = "رجوع",
-                        tint = Cream,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
+        if (onBack != null) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = if (d.dark) 0.14f else 0.55f))
+                    .border(1.dp, p.line, CircleShape)
+                    .clickable { onBack() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(Ico.ChevronLeft, contentDescription = "رجوع", tint = p.ink, modifier = Modifier.size(18.dp))
             }
-            Column(Modifier.weight(1f)) {
-                Text(title, color = Cream, style = MaterialTheme.typography.titleLarge)
-                if (subtitle != null) {
-                    Text(subtitle, color = Color(0xCCF7F2E7), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-            trailing?.invoke()
+            Spacer(Modifier.width(12.dp))
         }
+        Column(Modifier.weight(1f)) {
+            Text(title, color = p.ink, style = MaterialTheme.typography.titleLarge)
+            if (subtitle != null) {
+                Text(subtitle, color = p.muted, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        trailing?.invoke()
     }
 }
 
@@ -138,14 +136,14 @@ fun SectionTitle(text: String, trailing: String? = null, onTrailing: () -> Unit 
         Text(
             text,
             style = MaterialTheme.typography.titleMedium,
-            color = Ink,
+            color = LocalPal.current.ink,
             modifier = Modifier.weight(1f)
         )
         if (trailing != null) {
             Text(
                 trailing,
                 style = MaterialTheme.typography.labelMedium,
-                color = GreenSoft,
+                color = LocalPal.current.muted,
                 modifier = Modifier.clickable { onTrailing() }
             )
         }
@@ -155,23 +153,18 @@ fun SectionTitle(text: String, trailing: String? = null, onTrailing: () -> Unit 
 @Composable
 fun SoftCard(
     modifier: Modifier = Modifier,
-    background: Color = Color.White,
+    background: Color = Color.Transparent,
     border: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (border) Modifier.border(1.dp, Line, RoundedCornerShape(20.dp)) else Modifier),
-        color = background,
-        shape = RoundedCornerShape(20.dp)
-    ) {
+    val d = LocalDirection.current
+    GlassCard(d, modifier, radius = 24.dp, tint = background.takeIf { it != Color.Transparent }) {
         Box(Modifier.padding(16.dp)) { content() }
     }
 }
 
 @Composable
-fun Pill(text: String, bg: Color = GoldSoft, fg: Color = Green, modifier: Modifier = Modifier) {
+fun Pill(text: String, bg: Color = LocalPal.current.accent.copy(alpha = 0.22f), fg: Color = LocalPal.current.ink, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(50))
@@ -186,27 +179,23 @@ fun Pill(text: String, bg: Color = GoldSoft, fg: Color = Green, modifier: Modifi
 fun StatCard(
     value: String,
     label: String,
-    tint: Color = Green,
-    background: Color = Color.White,
+    tint: Color = LocalPal.current.ink,
+    background: Color = Color.Transparent,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier
-            .border(1.dp, Line, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        color = background
-    ) {
+    val d = LocalDirection.current
+    GlassCard(d, modifier, radius = 20.dp, tint = background.takeIf { it != Color.Transparent }) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 10.dp),
+                .padding(vertical = 12.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(value, style = MaterialTheme.typography.titleLarge, color = tint, fontWeight = FontWeight.Bold)
             Text(
                 label,
                 style = MaterialTheme.typography.bodySmall,
-                color = Muted,
+                color = LocalPal.current.muted,
                 textAlign = TextAlign.Center,
                 fontSize = 10.sp
             )
@@ -231,31 +220,31 @@ fun EmptyBox(
             modifier = Modifier
                 .size(56.dp)
                 .clip(CircleShape)
-                .background(GoldSoft),
+                .background(LocalPal.current.accent.copy(alpha = 0.22f)),
             contentAlignment = Alignment.Center
         ) {
-            Text("۞", color = Green, fontSize = 26.sp)
+            Text("۞", color = LocalPal.current.ink, fontSize = 26.sp)
         }
         Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, color = Ink)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = LocalPal.current.ink)
         Spacer(Modifier.height(4.dp))
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
-            color = Muted,
+            color = LocalPal.current.muted,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
         if (actionLabel != null) {
             Spacer(Modifier.height(14.dp))
             Surface(
-                color = Green,
+                color = LocalPal.current.primary,
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.clickable { onAction() }
             ) {
                 Text(
                     actionLabel,
-                    color = Cream,
+                    color = LocalPal.current.onPrimary,
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
                 )

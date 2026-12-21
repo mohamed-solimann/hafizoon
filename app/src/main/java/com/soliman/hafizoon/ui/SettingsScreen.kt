@@ -41,14 +41,15 @@ import com.soliman.hafizoon.data.Hafiz
 
 @Composable
 fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
+    val pal = LocalPal.current
     var confirmClear by remember { mutableStateOf(false) }
     val s = hafiz.settings
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Cream)
     ) {
+    val pal = LocalPal.current
         HeaderBar(title = "الإعدادات", onBack = onBack)
         Column(
             modifier = Modifier
@@ -72,14 +73,14 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clip(CircleShape)
-                                    .background(if (s.reciter == r.id) Green else CreamDeep),
+                                    .background(if (s.reciter == r.id) pal.primary else pal.surfaceAlt),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (s.reciter == r.id) {
                                     Icon(
                                         Ico.Check,
                                         contentDescription = null,
-                                        tint = Cream,
+                                        tint = pal.bg,
                                         modifier = Modifier.size(14.dp)
                                     )
                                 }
@@ -88,10 +89,36 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                             Text(
                                 r.name,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = Ink,
+                                color = pal.ink,
                                 modifier = Modifier.weight(1f)
                             )
                         }
+                    }
+                }
+            }
+
+            SectionTitle("المظهر")
+            SoftCard {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("الوضع الليلي", style = MaterialTheme.typography.titleSmall, color = pal.ink)
+                            Text(
+                                "خلفية داكنة بزجاج وذهبي دافئ",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = pal.muted
+                            )
+                        }
+                        Switch(
+                            checked = s.darkMode,
+                            onCheckedChange = { hafiz.updateSettings(s.copy(darkMode = it)) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = pal.onPrimary,
+                                checkedTrackColor = pal.primary,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = pal.surfaceAlt
+                            )
+                        )
                     }
                 }
             }
@@ -101,11 +128,11 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("تكرار الآية", style = MaterialTheme.typography.titleSmall, color = Ink)
+                            Text("تكرار الآية", style = MaterialTheme.typography.titleSmall, color = pal.ink)
                             Text(
                                 "عدد مرات تشغيل الورد",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Muted
+                                color = pal.muted
                             )
                         }
                         Stepper(s.repeat, 1, 5) { hafiz.updateSettings(s.copy(repeat = it)) }
@@ -113,21 +140,21 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("إخفاء الآيات تلقائيًا", style = MaterialTheme.typography.titleSmall, color = Ink)
+                            Text("إخفاء الآيات تلقائيًا", style = MaterialTheme.typography.titleSmall, color = pal.ink)
                             Text(
                                 "تبدأ شاشة الحفظ والآيات مخفية للتسميع",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Muted
+                                color = pal.muted
                             )
                         }
                         Switch(
                             checked = s.hideDefault,
                             onCheckedChange = { hafiz.updateSettings(s.copy(hideDefault = it)) },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Cream,
-                                checkedTrackColor = Green,
+                                checkedThumbColor = pal.bg,
+                                checkedTrackColor = pal.primary,
                                 uncheckedThumbColor = Color.White,
-                                uncheckedTrackColor = CreamDeep
+                                uncheckedTrackColor = pal.surfaceAlt
                             )
                         )
                     }
@@ -137,30 +164,30 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
             SectionTitle("عن التطبيق")
             SoftCard {
                 Column {
-                    Text("حافظون", style = MaterialTheme.typography.titleMedium, color = Ink)
+                    Text("حافظون", style = MaterialTheme.typography.titleMedium, color = pal.ink)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "تطبيق لحفظ القرآن الكريم للفرد: خطة يومية، تلاوة، مراجعة قريبة وبعيدة، وتسجيل لتسميعك.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Muted
+                        color = pal.muted
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "يعمل بدون إنترنت: النص والتقدم محفوظان على جهازك، والتلاوة تُحمّل مرة واحدة وتُحفظ للاستماع دون اتصال.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "نص المصحف: مشروع تنزيل (Tanzil.net) برخصة المشاع الإبداعي.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
                         "الإصدار 1.0.0",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                 }
             }
@@ -171,7 +198,7 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                     Text(
                         "حذف كل البيانات",
                         style = MaterialTheme.typography.titleSmall,
-                        color = Rose,
+                        color = pal.rose,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { confirmClear = true }
@@ -180,7 +207,7 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                     Text(
                         "الخطة والتقدم والتسجيلات على هذا الجهاز فقط، والحذف لا يمكن التراجع عنه.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Muted
+                        color = pal.muted
                     )
                 }
             }
@@ -192,7 +219,7 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            containerColor = Cream,
+            containerColor = pal.bg,
             title = { Text("حذف كل البيانات؟", style = MaterialTheme.typography.titleMedium) },
             text = {
                 Text(
@@ -204,10 +231,10 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                 TextButton(onClick = {
                     confirmClear = false
                     hafiz.clearAll()
-                }) { Text("حذف", color = Rose) }
+                }) { Text("حذف", color = pal.rose) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("إلغاء", color = Muted) }
+                TextButton(onClick = { confirmClear = false }) { Text("إلغاء", color = pal.muted) }
             }
         )
     }

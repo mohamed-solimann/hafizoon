@@ -227,8 +227,8 @@ fun MemorizeV2(
                                 val sz = Size(rectW.coerceAtLeast(1f), rectH.coerceAtLeast(1f))
                                 if (!uncovered) {
                                     drawRect(
-                                        color = if (d.dark) Color(0xFF0F1620).copy(alpha = 0.97f)
-                                        else Color.White.copy(alpha = 0.96f),
+                                        color = if (d.dark) Color(0xFF1B2531).copy(alpha = 0.62f)
+                                        else Color(0xFFFDFAF2).copy(alpha = 0.92f),
                                         topLeft = Offset(left, top),
                                         size = sz
                                     )
