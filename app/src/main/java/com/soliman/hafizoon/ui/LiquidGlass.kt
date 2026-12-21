@@ -443,8 +443,25 @@ fun LiquidFloatingNavBar(
     modifier: Modifier = Modifier
 ) {
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val density = LocalDensity.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(
+        fontSize = 10.sp,
+        lineHeight = 16.sp,
+        platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true)
+    )
+    val iconSize = 22.dp
+    val sidePad = 12.dp
     val spec = liquidSpring()
+
+    val capsuleWidths = items.map { item ->
+        val textW = measurer.measure(androidx.compose.ui.text.AnnotatedString(item.label), labelStyle).size.width.toFloat()
+        val content = maxOf(textW, with(density) { iconSize.toPx() })
+        content + with(density) { (sidePad * 2).toPx() }
+    }
     val pos by animateFloatAsState(targetValue = selectedIndex.toFloat(), animationSpec = spec, label = "navPos")
+    val targetW = capsuleWidths.getOrElse(selectedIndex) { 0f }
+    val animW by animateFloatAsState(targetValue = targetW, animationSpec = spec, label = "navW")
 
     LiquidGlassCard(
         d,
@@ -459,33 +476,32 @@ fun LiquidFloatingNavBar(
         Box(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 7.dp)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
             Canvas(Modifier.matchParentSize()) {
-                if (items.isEmpty()) return@Canvas
+                if (items.isEmpty() || animW <= 0f) return@Canvas
                 val slot = size.width / items.size
-                val inset = 5.dp.toPx()
-                val capsuleH = 62.dp.toPx()
-                val start = if (rtl) size.width - (pos + 1f) * slot else pos * slot
+                val capsuleH = 50.dp.toPx()
+                val center = if (rtl) size.width - (pos + 0.5f) * slot else (pos + 0.5f) * slot
+                val left = center - animW / 2f
                 val top = (size.height - capsuleH) / 2f
-                val w = (slot - inset * 2f).coerceAtLeast(0f)
                 val radius = androidx.compose.ui.geometry.CornerRadius(capsuleH / 2f)
                 drawRoundRect(
-                    color = Color.Black.copy(alpha = if (d.dark) 0.30f else 0.10f),
-                    topLeft = Offset(start + inset, top + 2.dp.toPx()),
-                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    color = Color.Black.copy(alpha = if (d.dark) 0.28f else 0.10f),
+                    topLeft = Offset(left, top + 2.dp.toPx()),
+                    size = androidx.compose.ui.geometry.Size(animW, capsuleH),
                     cornerRadius = radius
                 )
                 drawRoundRect(
                     color = Color.White.copy(alpha = if (d.dark) 0.22f else 0.92f),
-                    topLeft = Offset(start + inset, top),
-                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    topLeft = Offset(left, top),
+                    size = androidx.compose.ui.geometry.Size(animW, capsuleH),
                     cornerRadius = radius
                 )
                 drawRoundRect(
                     color = Color.White.copy(alpha = if (d.dark) 0.34f else 0.95f),
-                    topLeft = Offset(start + inset, top),
-                    size = androidx.compose.ui.geometry.Size(w, capsuleH),
+                    topLeft = Offset(left, top),
+                    size = androidx.compose.ui.geometry.Size(animW, capsuleH),
                     cornerRadius = radius,
                     style = Stroke(width = 1.dp.toPx())
                 )
@@ -513,7 +529,7 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
             .liquidPress(source, 0.94f)
             .clip(RoundedCornerShape(50))
             .clickable(interactionSource = source, indication = null) { onClick() }
-            .padding(horizontal = 8.dp, vertical = 7.dp)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {
         androidx.compose.material3.Icon(
             item.icon,
