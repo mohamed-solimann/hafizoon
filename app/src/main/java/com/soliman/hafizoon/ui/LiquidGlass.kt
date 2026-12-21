@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,8 +87,8 @@ data class LiquidGlassTokens(
     val cornerSheet: Dp = 28.dp,
     val cornerPill: Dp = 50.dp,
     val rim: Dp = 1.dp,
-    val tintLight: Float = 0.40f,
-    val tintDark: Float = 0.16f,
+    val tintLight: Float = 0.26f,
+    val tintDark: Float = 0.14f,
     val tintLightHighContrast: Float = 0.78f,
     val tintDarkHighContrast: Float = 0.46f,
     val specular: Float = 0.85f,
@@ -175,7 +176,7 @@ fun buildBackdropBitmap(widthPx: Int, heightPx: Int, d: Direction): ImageBitmap 
     val baseColors = if (d.dark) {
         intArrayOf(0xFF0A1116.toInt(), 0xFF070B0E.toInt(), 0xFF0C1116.toInt())
     } else {
-        intArrayOf(0xFFFCF6E8.toInt(), 0xFFF5EBD8.toInt(), 0xFFEDE0C4.toInt())
+        intArrayOf(0xFFFBF3E2.toInt(), 0xFFF2E6CE.toInt(), 0xFFE9DABB.toInt())
     }
     p.shader = LinearGradient(
         0f, 0f, w * 0.35f, h.toFloat(),
@@ -187,9 +188,9 @@ fun buildBackdropBitmap(widthPx: Int, heightPx: Int, d: Direction): ImageBitmap 
     val gold = d.accent.toArgb()
     val teal = if (d.dark) 0xFF1E7A63.toInt() else 0xFF2E8C6E.toInt()
 
-    blob(c, p, w * 0.88f, h * 0.04f, w * 0.85f, emerald, if (d.dark) 0.55f else 0.30f)
-    blob(c, p, w * 0.06f, h * 0.46f, w * 0.80f, gold, if (d.dark) 0.34f else 0.30f)
-    blob(c, p, w * 0.62f, h * 0.92f, w * 0.72f, teal, if (d.dark) 0.40f else 0.22f)
+    blob(c, p, w * 0.88f, h * 0.04f, w * 0.88f, emerald, if (d.dark) 0.62f else 0.46f)
+    blob(c, p, w * 0.06f, h * 0.46f, w * 0.84f, gold, if (d.dark) 0.40f else 0.38f)
+    blob(c, p, w * 0.62f, h * 0.92f, w * 0.78f, teal, if (d.dark) 0.46f else 0.30f)
 
     val big = Bitmap.createBitmap(widthPx.coerceAtLeast(1), heightPx.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
     val up = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
@@ -313,7 +314,7 @@ fun LiquidGlassCard(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = if (d.dark) 0.10f else 0.34f),
+                            Color.White.copy(alpha = if (d.dark) 0.08f else 0.20f),
                             Color.Transparent
                         ),
                         center = Offset(0f, 0f),
@@ -440,7 +441,7 @@ fun LiquidFloatingNavBar(
 
     LiquidGlassCard(
         d,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp).navigationBarsPadding(),
         corner = LocalGlass.current.cornerLarge,
         tint = if (d.dark) Color.Black.copy(alpha = 0.42f) else Color.White.copy(alpha = 0.22f)
     ) {
@@ -453,7 +454,7 @@ fun LiquidFloatingNavBar(
             if (slot > 0f) {
                 Box(
                     Modifier
-                        .graphicsLayer { translationX = sign * (indicator.value + 6.dp.toPx()) }
+                        .graphicsLayer { translationX = sign * (indicator.value - 6.dp.toPx()) }
                         .width(with(LocalDensity.current) { (slot - 12.dp.toPx()).coerceAtLeast(8f).toDp() })
                         .height(58.dp)
                         .clip(RoundedCornerShape(20.dp))
