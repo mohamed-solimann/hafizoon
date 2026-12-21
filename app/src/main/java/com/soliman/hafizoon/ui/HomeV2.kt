@@ -107,9 +107,9 @@ fun HomeV2(
                 .verticalScroll(rememberScrollState())
         ) {
             when (d.look) {
-                Look.Classic -> HeroClassic(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan)
-                Look.Modern -> HeroModern(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan)
-                Look.Dark -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan)
+                Look.Classic -> HeroClassic(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Modern -> HeroModern(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Dark -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
             }
 
             Column(Modifier.padding(horizontal = 18.dp)) {
@@ -207,7 +207,7 @@ fun HomeV2(
 @Composable
 private fun HeroClassic(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
 ) {
     Box(
         Modifier
@@ -257,7 +257,7 @@ private fun HeroClassic(
                 color = d.onPrimary.copy(alpha = 0.7f)
             )
             Spacer(Modifier.height(18.dp))
-            TodayBlock(d, quran, todayPortions, target, onPlan)
+            TodayBlock(d, quran, todayPortions, target, onStart)
         }
         Box(
             Modifier
@@ -276,7 +276,7 @@ private fun HeroClassic(
 @Composable
 private fun HeroModern(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
 ) {
     Column(
         Modifier
@@ -318,7 +318,7 @@ private fun HeroModern(
                 .shadow(18.dp, RoundedCornerShape(d.radius), ambientColor = d.primary, spotColor = d.primary)
         ) {
             Column(Modifier.padding(20.dp)) {
-                TodayBlock(d, quran, todayPortions, target, onPlan, onDark = true)
+                TodayBlock(d, quran, todayPortions, target, onStart, onDark = true)
             }
         }
     }
@@ -327,7 +327,7 @@ private fun HeroModern(
 @Composable
 private fun HeroDark(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
 ) {
     Box(
         Modifier
@@ -386,7 +386,7 @@ private fun HeroDark(
                     .border(1.dp, d.line, RoundedCornerShape(d.radius))
             ) {
                 Column(Modifier.padding(18.dp)) {
-                    TodayBlock(d, quran, todayPortions, target, onPlan)
+                    TodayBlock(d, quran, todayPortions, target, onStart)
                 }
             }
         }
@@ -399,7 +399,7 @@ private fun TodayBlock(
     quran: Quran,
     todayPortions: List<Portion>,
     target: Portion?,
-    onPlan: () -> Unit,
+    onStart: () -> Unit,
     onDark: Boolean = false
 ) {
     val plan = true
@@ -449,7 +449,7 @@ private fun TodayBlock(
     Surface(
         color = if (onDark) Color.White else if (d.look == Look.Classic) d.accent else d.primary,
         shape = RoundedCornerShape(50),
-        modifier = Modifier.clickable { if (target != null) onPlan() }
+        modifier = Modifier.clickable { onStart() }
     ) {
         Text(
             if (target == null) "الخطة" else "ابدأ الحفظ",
