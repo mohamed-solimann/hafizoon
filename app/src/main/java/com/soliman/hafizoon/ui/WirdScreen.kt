@@ -1,6 +1,7 @@
 package com.soliman.hafizoon.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -390,7 +391,7 @@ fun WirdScreen(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 HeaderChip("احفظ زيادة", d.accent, onOpenExtra)
                 HeaderChip("سجل الأخطاء", d.muted, onOpenErrors)
@@ -742,16 +743,35 @@ private fun AyahBody(
 }
 
 @Composable
-private fun HeaderChip(label: String, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+private fun androidx.compose.foundation.layout.RowScope.HeaderChip(
+    label: String,
+    tint: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit
+) {
     val d = LocalDirection.current
     Box(
         Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (d.dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f) else d.surface.copy(alpha = 0.7f))
+            .weight(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (d.dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f)
+                else d.primary.copy(alpha = 0.10f)
+            )
+            .border(
+                width = 1.dp,
+                color = if (d.dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.28f)
+                else d.primary.copy(alpha = 0.28f),
+                shape = RoundedCornerShape(16.dp)
+            )
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .padding(vertical = 13.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = tint)
+        Text(
+            label,
+            style = MaterialTheme.typography.titleSmall,
+            color = if (d.dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.94f) else d.ink
+        )
     }
 }
 
