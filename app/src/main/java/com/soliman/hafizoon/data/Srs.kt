@@ -121,6 +121,15 @@ object WirdBuilder {
     }
 }
 
+/** Seeds the engine from what he has already learned, so the word is never empty on day one. */
+object WirdSeed {
+    fun run(srs: SrsStore, plan: Plan?, sets: List<AyahSet>, reviews: List<ReviewItem>, today: String = Dates.today()) {
+        plan?.portions?.filter { it.done }?.forEach { srs.ensure(it.surah, it.from, it.to, today) }
+        sets.filter { it.memorized }.forEach { srs.ensure(it.surah, it.from, it.to, today) }
+        reviews.forEach { srs.ensure(it.surah, it.from, it.to, today) }
+    }
+}
+
 /** Small JSON store so the engine stays independent of the main app state file. */
 class SrsStore(context: Context) {
 

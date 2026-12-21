@@ -40,13 +40,7 @@ import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
 import com.soliman.hafizoon.data.SrsStore
 import com.soliman.hafizoon.data.Wird
-
-/** Seeds the engine from what he has already learned, so the word is never empty on day one. */
-private fun seed(srs: SrsStore, hafiz: Hafiz, today: String) {
-    hafiz.plan?.portions?.filter { it.done }?.forEach { srs.ensure(it.surah, it.from, it.to, today) }
-    hafiz.sets.filter { it.memorized }.forEach { srs.ensure(it.surah, it.from, it.to, today) }
-    hafiz.reviews.forEach { srs.ensure(it.surah, it.from, it.to, today) }
-}
+import com.soliman.hafizoon.data.WirdSeed
 
 @Composable
 fun WirdScreen(
@@ -66,7 +60,7 @@ fun WirdScreen(
     var done by remember { mutableStateOf(false) }
 
     LaunchedEffect(today) {
-        seed(srs, hafiz, today)
+        WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews, today)
         wird = srs.todayWord(20, today)
     }
 
@@ -114,7 +108,7 @@ fun WirdScreen(
                 }
                 if (picks.isNotEmpty() && !done) {
                     Text(
-                        "${(index + 1).coerceAtMost(picks.size)} / ${picks.size}",
+                        "الآية ${(index + 1).coerceAtMost(picks.size)} من ${picks.size}",
                         style = MaterialTheme.typography.labelLarge,
                         color = d.ink
                     )

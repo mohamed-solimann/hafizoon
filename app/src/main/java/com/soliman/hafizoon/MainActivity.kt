@@ -11,6 +11,7 @@ import com.soliman.hafizoon.data.Demo
 import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
 import com.soliman.hafizoon.data.SrsStore
+import com.soliman.hafizoon.data.WirdSeed
 import com.soliman.hafizoon.ui.AppRoot
 import com.soliman.hafizoon.ui.HafizoonTheme
 import com.soliman.hafizoon.ui.LiquidGlassTheme
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         val quran = Quran(applicationContext)
         val hafiz = Hafiz(applicationContext)
         val srs = SrsStore(applicationContext)
+        WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews)
 
         val demo = intent?.getStringExtra("demo") == "1"
         if (demo) Demo.seed(hafiz, quran, Dates.today())
