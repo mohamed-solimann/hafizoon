@@ -530,7 +530,7 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
             .liquidPress(source, 0.94f)
             .clip(RoundedCornerShape(50))
             .clickable(interactionSource = source, indication = null) { onClick() }
-            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 6.dp)
     ) {
         androidx.compose.material3.Icon(
             item.icon,
