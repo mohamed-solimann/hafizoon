@@ -199,7 +199,7 @@ fun HomeV2(
                         }
                     }
                 }
-                Spacer(Modifier.height(26.dp))
+                Spacer(Modifier.height(44.dp))
             }
         }
     }
@@ -476,7 +476,7 @@ private fun Tile(d: Direction, value: String, label: String, modifier: Modifier 
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(vertical = 14.dp),
+                .padding(vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(value, style = MaterialTheme.typography.headlineMedium, color = d.primary, fontSize = 22.sp)
