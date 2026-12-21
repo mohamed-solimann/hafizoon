@@ -97,7 +97,7 @@ fun MemorizeV2(
 
     var bitmap by remember(page) { mutableStateOf<Bitmap?>(null) }
     var loading by remember(page) { mutableStateOf(true) }
-    var hidden by remember { mutableStateOf(true) }
+    var hidden by remember { mutableStateOf(false) }
     var revealed by remember { mutableStateOf(setOf<Int>()) }
     var marked by remember { mutableStateOf(setOf<Int>()) }
     var playingAyah by remember { mutableStateOf<Int?>(null) }
@@ -165,7 +165,7 @@ fun MemorizeV2(
                 )
             }
             Surface(
-                color = if (hidden) d.primary else d.surface,
+                color = d.primary,
                 shape = RoundedCornerShape(50),
                 modifier = Modifier.clickable {
                     hidden = !hidden
@@ -175,8 +175,8 @@ fun MemorizeV2(
                 Text(
                     if (hidden) "أظهر" else "أخفِ",
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (hidden) d.onPrimary else d.ink,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                    color = d.onPrimary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
         }
@@ -308,15 +308,14 @@ fun MemorizeV2(
             }
         }
 
-        if (hidden) {
-            Text(
-                "اضغط على أي آية في الصفحة لكشفها",
-                style = MaterialTheme.typography.bodySmall,
-                color = d.muted,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
-            )
-        }
+        Text(
+            if (hidden) "الآيات مغطاة — اضغط «أظهر» لترجع تشوفها، أو اضغط على آية واحدة لكشفها"
+            else "الآيات ظاهرة — اقرأ واسمع، ولما تحب تسمّع من دماغك اضغط «أخفِ»",
+            style = MaterialTheme.typography.bodySmall,
+            color = d.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(top = 6.dp)
+        )
 
         // controls
         Column(
