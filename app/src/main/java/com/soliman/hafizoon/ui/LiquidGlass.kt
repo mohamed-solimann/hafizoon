@@ -464,8 +464,8 @@ fun LiquidFloatingNavBar(
             Canvas(Modifier.matchParentSize()) {
                 if (items.isEmpty()) return@Canvas
                 val slot = size.width / items.size
-                val inset = 7.dp.toPx()
-                val capsuleH = 54.dp.toPx()
+                val inset = 5.dp.toPx()
+                val capsuleH = 62.dp.toPx()
                 val start = if (rtl) size.width - (pos + 1f) * slot else pos * slot
                 val top = (size.height - capsuleH) / 2f
                 val w = (slot - inset * 2f).coerceAtLeast(0f)
@@ -513,7 +513,7 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
             .liquidPress(source, 0.94f)
             .clip(RoundedCornerShape(50))
             .clickable(interactionSource = source, indication = null) { onClick() }
-            .padding(horizontal = 13.dp, vertical = 9.dp)
+            .padding(horizontal = 8.dp, vertical = 7.dp)
     ) {
         androidx.compose.material3.Icon(
             item.icon,
