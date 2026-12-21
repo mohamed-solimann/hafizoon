@@ -45,6 +45,7 @@ sealed class Dest {
     data object Settings : Dest()
     data object Wird : Dest()
     data object Errors : Dest()
+    data object Extra : Dest()
     data class Memorize(
         val surah: Int,
         val from: Int,
@@ -69,6 +70,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null, 
             "stats" -> Dest.Stats
             "wird" -> Dest.Wird
             "errors" -> Dest.Errors
+            "extra" -> Dest.Extra
             "settings" -> Dest.Settings
             "memorize" -> {
                 val p = hafiz.plan?.portions?.firstOrNull { !it.done } ?: hafiz.plan?.portions?.firstOrNull()
@@ -189,7 +191,20 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null, 
                         else -> HideMode.Whole
                     },
                     forceAyah = forceAyah,
-                    onOpenErrors = { stack.add(Dest.Errors) }
+                    onOpenErrors = { stack.add(Dest.Errors) },
+                    onOpenExtra = { stack.add(Dest.Extra) }
+                )
+
+                is Dest.Extra -> ExtraMemorizeScreen(
+                    hafiz = hafiz,
+                    quran = quran,
+                    srs = srs,
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    onOpenWird = {
+                        stack.clear()
+                        stack.add(Dest.Home)
+                        stack.add(Dest.Wird)
+                    }
                 )
 
                 is Dest.Errors -> ErrorLogScreen(

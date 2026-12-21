@@ -91,7 +91,8 @@ fun WirdScreen(
     onBack: () -> Unit,
     initialMode: HideMode = HideMode.Whole,
     forceAyah: String? = null,
-    onOpenErrors: () -> Unit = {}
+    onOpenErrors: () -> Unit = {},
+    onOpenExtra: () -> Unit = {}
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
@@ -364,6 +365,16 @@ fun WirdScreen(
                         color = d.muted
                     )
                 }
+                Text(
+                    "احفظ زيادة",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = d.accent,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { onOpenExtra() }
+                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(
                     "سجل الأخطاء",
                     style = MaterialTheme.typography.labelMedium,
