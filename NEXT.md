@@ -17,3 +17,13 @@ Notes:
 - The emulator has no microphone, so the recognition path cannot be verified in CI screenshots; only
   the UI and the consent dialog can. Say so when reporting.
 - Housekeeping: the temporary PAT (hafizoon-v150) is still live in GitHub settings; delete it and verify 401.
+
+
+## After v1.8.0 (v1.0.44)
+- Done: احفظ زيادة screen (`ui/ExtraMemorizeScreen.kt`, Dest.Extra, screenshots 21/22), أعد الورد, settings
+  «التسميع بالنت» (`AppSettings.speechOnline` + `SpeechConsent`), error log (v1.7.0).
+- Fixed: the online fallback reused the cached on-device recognizer; it now destroys it and builds a
+  network recognizer before retrying (`audio/Tasmee.kt`).
+- Open: verify the online recognition path on the user's S23 Ultra (no mic in CI). If the result is wrong,
+  suspect alignment tolerance and the Arabic offline pack first.
+- Housekeeping: delete the temporary PAT (hafizoon-v170) in GitHub settings and verify 401.
