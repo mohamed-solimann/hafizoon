@@ -49,29 +49,41 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
+            adb wait-for-device
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.soliman.hafizoon android.permission.RECORD_AUDIO
             mkdir -p shots
-            shot() {
-              adb shell am force-stop com.soliman.hafizoon
-              sleep 1
-              adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen "$1"
-              sleep 7
-              adb exec-out screencap -p > "shots/$2.png"
-            }
-            shot home 01_home
-            shot plan 02_plan
-            shot memorize 03_memorize
-            shot review 04_review
-            shot sets 05_sets
-            shot stats 06_stats
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen home
+            sleep 8
+            adb exec-out screencap -p > shots/01_home.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen plan
+            sleep 7
+            adb exec-out screencap -p > shots/02_plan.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
             adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen memorize
-            sleep 6
-            adb shell input tap 540 640
+            sleep 7
+            adb exec-out screencap -p > shots/03_memorize.png
+            adb shell input tap 540 620
             sleep 2
-            adb exec-out screencap -p > shots/07_memorize_hidden.png
+            adb exec-out screencap -p > shots/04_memorize_hidden.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen review
+            sleep 7
+            adb exec-out screencap -p > shots/05_review.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen sets
+            sleep 7
+            adb exec-out screencap -p > shots/06_sets.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es screen stats
+            sleep 7
+            adb exec-out screencap -p > shots/07_stats.png
             ls -la shots
 
       - name: Commit screenshots
