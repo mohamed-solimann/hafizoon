@@ -280,7 +280,12 @@ private fun GlassLine(d: Direction, title: String, subtitle: String, count: Int,
 @Composable
 fun GlassNavBar(current: Dest, onPick: (Dest) -> Unit) {
     val d = LocalDirection.current
-    GlassCard(d, Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp), radius = 30.dp) {
+    GlassCard(
+        d,
+        Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp),
+        radius = 30.dp,
+        tint = if (d.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.30f)
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween

@@ -43,7 +43,7 @@ val LocalBackdrop = staticCompositionLocalOf {
         base = listOf(Color(0xFFF6EEDC), Color(0xFFEFE3C8)),
         glowA = Color(0xFF1B6B4F),
         glowB = Color(0xFFC8A24A),
-        pattern = Color(0x140C3B2E),
+        pattern = Color(0x0A0C3B2E),
         dark = false
     )
 }
@@ -54,13 +54,13 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
         base = listOf(Color(0xFF0B1116), Color(0xFF060A0E)),
         glowA = Color(0xFF1E7A63),
         glowB = Color(0xFFDDB25C),
-        pattern = Color(0x14FFFFFF),
+        pattern = Color(0x0AFFFFFF),
         dark = true
     ) else GlassBackdrop(
         base = listOf(Color(0xFFF7F0DE), Color(0xFFEFE2C6)),
         glowA = Color(0xFF1E6B50),
         glowB = Color(0xFFCBA455),
-        pattern = Color(0x140C3B2E),
+        pattern = Color(0x0A0C3B2E),
         dark = false
     )
     CompositionLocalProvider(LocalBackdrop provides bd) {
@@ -92,7 +92,7 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
                         moveTo(-step, step * i)
                         lineTo(size.width + step, step * i - step * 1.6f)
                     }
-                    drawPath(p, color = bd.pattern, style = Stroke(width = 1.2f))
+                    drawPath(p, color = bd.pattern, style = Stroke(width = 0.9f))
                     i++
                 }
             }

@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         val screen = intent?.getStringExtra("screen")
         val direction = directionById(intent?.getStringExtra("theme"))
         window.statusBarColor = direction.bg.value.toInt()
-        window.navigationBarColor = direction.surface.value.toInt()
+        window.navigationBarColor = direction.bg.value.toInt()
         androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !direction.dark
             isAppearanceLightNavigationBars = !direction.dark
