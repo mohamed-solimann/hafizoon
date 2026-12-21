@@ -88,8 +88,11 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
     }
 
     val dir = LocalDirection.current
+    val glassy = dir.look == Look.Glass
+    Box(Modifier.fillMaxSize()) {
+    if (glassy) LiquidBackdrop(dir)
     Scaffold(
-        containerColor = dir.bg,
+        containerColor = if (glassy) Color.Transparent else dir.bg,
         bottomBar = {
             if (tabbed) {
                 if (dir.look == Look.Glass) {
@@ -112,7 +115,6 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 .fillMaxSize()
                 .padding(bottom = padding.calculateBottomPadding())
         ) {
-            if (dir.look == Look.Glass) GlassBackground(dir) { }
             when (val d = current) {
                 is Dest.Home -> if (dir.look == Look.Glass) HomeGlass(
                     hafiz = hafiz,
@@ -205,6 +207,7 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 }
             }
         }
+    }
     }
 }
 

@@ -280,37 +280,34 @@ private fun GlassLine(d: Direction, title: String, subtitle: String, count: Int,
 @Composable
 fun GlassNavBar(current: Dest, onPick: (Dest) -> Unit) {
     val d = LocalDirection.current
-    GlassCard(
-        d,
-        Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = 10.dp),
-        radius = 30.dp,
-        tint = if (d.dark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.30f)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            GlassNavItem(d, "اليوم", Ico.Home, current is Dest.Home) { onPick(Dest.Home) }
-            GlassNavItem(d, "الخطة", Ico.Book, current is Dest.Plan) { onPick(Dest.Plan) }
-            GlassNavItem(d, "المراجعة", Ico.Refresh, current is Dest.Review) { onPick(Dest.Review) }
-            GlassNavItem(d, "آياتي", Ico.Bookmark, current is Dest.Sets) { onPick(Dest.Sets) }
-            GlassNavItem(d, "تقدمي", Ico.Chart, current is Dest.Stats) { onPick(Dest.Stats) }
-        }
+    val tabs = listOf(
+        Triple("اليوم", Ico.Home, Dest.Home),
+        Triple("الخطة", Ico.Book, Dest.Plan),
+        Triple("المراجعة", Ico.Refresh, Dest.Review),
+        Triple("آياتي", Ico.Bookmark, Dest.Sets),
+        Triple("تقدمي", Ico.Chart, Dest.Stats)
+    )
+    val index = tabs.indexOfFirst { it.third::class == current::class }.coerceAtLeast(0)
+    LiquidFloatingNavBar(d, tabs.size, index) { i ->
+        val t = tabs[i]
+        GlassNavItem(d, t.first, t.second, i == index, Modifier.weight(1f)) { onPick(t.third) }
     }
 }
 
 @Composable
-private fun GlassNavItem(d: Direction, label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
+private fun GlassNavItem(
+    d: Direction,
+    label: String,
+    icon: ImageVector,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.94f else 1f)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
+        modifier = modifier
+            .liquidPress(source, depth = 0.94f)
             .clip(RoundedCornerShape(16.dp))
             .clickable(interactionSource = source, indication = null) { onClick() }
             .padding(horizontal = 10.dp, vertical = 6.dp)

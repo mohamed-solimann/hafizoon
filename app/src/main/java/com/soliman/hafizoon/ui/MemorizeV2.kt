@@ -140,7 +140,8 @@ fun MemorizeV2(
         } else recordingError = "التسجيل يحتاج إذن الميكروفون"
     }
 
-    Column(Modifier.fillMaxSize().background(d.bg)) {
+    GlassBackground(d) {
+    Column(Modifier.fillMaxSize()) {
         // top bar
         Row(
             Modifier
@@ -372,33 +373,25 @@ fun MemorizeV2(
         }
     }
 
-    if (showFinish) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showFinish = false },
-            containerColor = d.surface,
-            title = { Text("أتممت هذا الورد؟", style = MaterialTheme.typography.titleMedium, color = d.ink) },
-            text = {
-                Text(
-                    "سيُضاف إلى مراجعتك القريبة ويبدأ جدول المراجعة من الغد.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = d.muted
-                )
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    showFinish = false
-                    if (portionId != null) hafiz.completePortion(portionId)
-                    if (setId != null) hafiz.markSetMemorized(setId)
-                    player.stop()
-                    onFinished()
-                }) { Text("نعم، تم", color = d.primary) }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = { showFinish = false }) {
-                    Text("ليس بعد", color = d.muted)
-                }
-            }
+    LiquidBottomSheet(d, visible = showFinish, onDismiss = { showFinish = false }) {
+        Text("أتممت هذا الورد؟", style = MaterialTheme.typography.titleMedium, color = d.ink)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "سيُضاف إلى مراجعتك القريبة ويبدأ جدول المراجعة من الغد.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = d.muted
         )
+        Spacer(Modifier.height(16.dp))
+        LiquidGlassButton(d, label = "نعم، تم", strong = true) {
+            showFinish = false
+            if (portionId != null) hafiz.completePortion(portionId)
+            if (setId != null) hafiz.markSetMemorized(setId)
+            player.stop()
+            onFinished()
+        }
+        Spacer(Modifier.height(8.dp))
+        LiquidGlassButton(d, label = "ليس بعد", onClick = { showFinish = false })
+    }
     }
 }
 

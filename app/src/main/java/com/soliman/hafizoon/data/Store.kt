@@ -140,7 +140,9 @@ data class AppSettings(
     val reciter: String = "alafasy",
     val repeat: Int = 1,
     val hideDefault: Boolean = false,
-    val darkMode: Boolean = false
+    val darkMode: Boolean = false,
+    val highContrast: Boolean = false,
+    val reducedMotion: Boolean = false
 )
 
 class Hafiz(context: Context) {
@@ -497,6 +499,7 @@ class Hafiz(context: Context) {
                 "settings",
                 JSONObject().put("reciter", settings.reciter).put("repeat", settings.repeat)
                     .put("hideDefault", settings.hideDefault).put("darkMode", settings.darkMode)
+                    .put("highContrast", settings.highContrast).put("reducedMotion", settings.reducedMotion)
             )
             file.writeText(root.toString())
         } catch (e: Exception) {
@@ -592,7 +595,9 @@ class Hafiz(context: Context) {
                     it.optString("reciter", "alafasy"),
                     it.optInt("repeat", 1),
                     it.optBoolean("hideDefault", false),
-                    it.optBoolean("darkMode", false)
+                    it.optBoolean("darkMode", false),
+                    it.optBoolean("highContrast", false),
+                    it.optBoolean("reducedMotion", false)
                 )
             }
         } catch (e: Exception) {

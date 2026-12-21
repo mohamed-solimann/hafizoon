@@ -12,6 +12,7 @@ import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
 import com.soliman.hafizoon.ui.AppRoot
 import com.soliman.hafizoon.ui.HafizoonTheme
+import com.soliman.hafizoon.ui.LiquidGlassTheme
 import com.soliman.hafizoon.ui.LocalDirection
 import com.soliman.hafizoon.ui.directionById
 
@@ -45,7 +46,11 @@ class MainActivity : ComponentActivity() {
                 LocalLayoutDirection provides LayoutDirection.Rtl,
                 LocalDirection provides direction
             ) {
-                HafizoonTheme(direction) {
+                LiquidGlassTheme(
+                    direction = direction,
+                    highContrast = settings.highContrast,
+                    reducedMotion = settings.reducedMotion
+                ) {
                     AppRoot(hafiz = hafiz, quran = quran, initial = screen)
                 }
             }

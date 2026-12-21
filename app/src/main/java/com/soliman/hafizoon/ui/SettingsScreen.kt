@@ -120,6 +120,48 @@ fun SettingsScreen(hafiz: Hafiz, onBack: () -> Unit) {
                             )
                         )
                     }
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("تباين عالي", style = MaterialTheme.typography.titleSmall, color = pal.ink)
+                            Text(
+                                "زجاج أكثف ونصوص أوضح",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = pal.muted
+                            )
+                        }
+                        Switch(
+                            checked = s.highContrast,
+                            onCheckedChange = { hafiz.updateSettings(s.copy(highContrast = it)) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = pal.onPrimary,
+                                checkedTrackColor = pal.primary,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = pal.surfaceAlt
+                            )
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("تقليل الحركة", style = MaterialTheme.typography.titleSmall, color = pal.ink)
+                            Text(
+                                "إيقاف الحركات المرنة والانتقالات",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = pal.muted
+                            )
+                        }
+                        Switch(
+                            checked = s.reducedMotion,
+                            onCheckedChange = { hafiz.updateSettings(s.copy(reducedMotion = it)) },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = pal.onPrimary,
+                                checkedTrackColor = pal.primary,
+                                uncheckedThumbColor = Color.White,
+                                uncheckedTrackColor = pal.surfaceAlt
+                            )
+                        )
+                    }
                 }
             }
 
