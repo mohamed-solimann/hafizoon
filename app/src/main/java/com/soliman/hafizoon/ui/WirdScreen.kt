@@ -46,6 +46,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -353,7 +354,13 @@ fun WirdScreen(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("ورد المراجعة", style = MaterialTheme.typography.titleLarge, color = d.ink)
+                    Text(
+                        "ورد المراجعة",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = d.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         when {
                             w == null -> "جاري التجهيز"
@@ -362,36 +369,31 @@ fun WirdScreen(
                             else -> "${w.dueCount} آية مستحقة اليوم"
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = d.muted
+                        color = d.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Text(
-                    "احفظ زيادة",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = d.accent,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { onOpenExtra() }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "سجل الأخطاء",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = d.accent,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { onOpenErrors() }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-                Spacer(Modifier.width(8.dp))
                 if (picks.isNotEmpty() && !done) {
                     Text(
                         "الآية ${(index + 1).coerceAtMost(picks.size)} من ${picks.size}",
                         style = MaterialTheme.typography.labelLarge,
-                        color = d.ink
+                        color = d.ink,
+                        maxLines = 1
                     )
                 }
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                HeaderChip("احفظ زيادة", d.accent, onOpenExtra)
+                HeaderChip("سجل الأخطاء", d.muted, onOpenErrors)
             }
 
             Spacer(Modifier.height(14.dp))
@@ -737,6 +739,20 @@ private fun AyahBody(
             }
             .padding(vertical = 4.dp)
     )
+}
+
+@Composable
+private fun HeaderChip(label: String, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+    val d = LocalDirection.current
+    Box(
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (d.dark) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.10f) else d.surface.copy(alpha = 0.7f))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = tint)
+    }
 }
 
 private fun similarWordsHint(similars: List<Similar>): Boolean =
