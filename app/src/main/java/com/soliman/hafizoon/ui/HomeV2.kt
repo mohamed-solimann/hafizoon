@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -213,7 +214,8 @@ private fun HeroClassic(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp)
-            .padding(top = 18.dp)
+            .statusBarsPadding()
+            .padding(top = 14.dp)
             .clip(archShape)
             .background(Brush.verticalGradient(listOf(d.heroStart, d.heroEnd)))
     ) {
@@ -282,7 +284,8 @@ private fun HeroModern(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .padding(top = 26.dp)
+            .statusBarsPadding()
+            .padding(top = 22.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -349,7 +352,8 @@ private fun HeroDark(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 26.dp, bottom = 8.dp)
+                .statusBarsPadding()
+                .padding(top = 22.dp, bottom = 8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
