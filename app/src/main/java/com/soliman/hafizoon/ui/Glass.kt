@@ -68,7 +68,7 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
             Canvas(Modifier.fillMaxSize()) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        listOf(bd.glowA.copy(alpha = if (bd.dark) 0.45f else 0.30f), Color.Transparent),
+                        listOf(bd.glowA.copy(alpha = if (bd.dark) 0.55f else 0.42f), Color.Transparent),
                         center = Offset(size.width * 0.85f, size.height * 0.12f),
                         radius = size.width * 0.95f
                     ),
@@ -77,7 +77,7 @@ fun GlassBackground(d: Direction, content: @Composable BoxScope.() -> Unit) {
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        listOf(bd.glowB.copy(alpha = if (bd.dark) 0.35f else 0.28f), Color.Transparent),
+                        listOf(bd.glowB.copy(alpha = if (bd.dark) 0.40f else 0.38f), Color.Transparent),
                         center = Offset(size.width * 0.05f, size.height * 0.55f),
                         radius = size.width * 0.85f
                     ),
@@ -118,35 +118,24 @@ fun GlassCard(
     val film = if (d.dark) {
         Brush.verticalGradient(listOf(Color(0x1FFFFFFF), Color(0x0AFFFFFF)))
     } else {
-        Brush.verticalGradient(listOf(Color(0x4DFFFFFF), Color(0x1AFFFFFF)))
+        Brush.verticalGradient(listOf(Color(0x5CFFFFFF), Color(0x24FFFFFF)))
     }
     val rim = Brush.linearGradient(
         listOf(
-            Color.White.copy(alpha = if (d.dark) 0.42f else 0.85f),
-            Color.White.copy(alpha = if (d.dark) 0.06f else 0.18f)
+            Color.White.copy(alpha = if (d.dark) 0.40f else 0.85f),
+            Color.White.copy(alpha = if (d.dark) 0.05f else 0.15f)
         )
     )
     Box(
         modifier
             .shadow(
-                elevation = if (d.dark) 18.dp else 16.dp,
+                elevation = if (d.dark) 22.dp else 18.dp,
                 shape = shape,
-                ambientColor = Color.Black.copy(alpha = 0.35f),
-                spotColor = Color.Black.copy(alpha = 0.45f)
+                ambientColor = Color.Black.copy(alpha = if (d.dark) 0.55f else 0.16f),
+                spotColor = Color.Black.copy(alpha = if (d.dark) 0.65f else 0.22f)
             )
             .clip(shape)
     ) {
-        // the blurred backdrop, so the card really refracts what is behind it
-        if (Build.VERSION.SDK_INT >= 31) {
-            Box(
-                Modifier
-                    .matchParentSize()
-                    .blur(28.dp)
-                    .background(Brush.verticalGradient(bd.base))
-            )
-        } else {
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(bd.base)))
-        }
         Box(Modifier.matchParentSize().background(film))
         if (tint != null) {
             Box(Modifier.matchParentSize().background(tint))
@@ -154,17 +143,29 @@ fun GlassCard(
         Box(
             Modifier
                 .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color.White.copy(alpha = if (d.dark) 0.05f else 0.10f),
+                            Color.Transparent,
+                            Color.White.copy(alpha = if (d.dark) 0.02f else 0.06f)
+                        )
+                    )
+                )
+        )
+        Box(
+            Modifier
+                .matchParentSize()
                 .border(1.dp, rim, shape)
         )
-        // specular line along the top edge
         Box(
             Modifier
                 .align(Alignment.TopCenter)
-                .fillMaxWidth(0.85f)
+                .fillMaxWidth(0.9f)
                 .height(1.dp)
                 .background(
                     Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.White.copy(alpha = if (d.dark) 0.55f else 0.9f), Color.Transparent)
+                        listOf(Color.Transparent, Color.White.copy(alpha = if (d.dark) 0.45f else 0.85f), Color.Transparent)
                     )
                 )
         )
@@ -188,8 +189,8 @@ fun GlassButton(
             .clip(shape)
             .background(
                 if (strong) {
-                    Brush.horizontalGradient(
-                        listOf(d.primary.copy(alpha = 0.95f), d.accent.copy(alpha = 0.85f))
+                    Brush.verticalGradient(
+                        listOf(d.primary.copy(alpha = 0.98f), d.primary.copy(alpha = 0.86f))
                     )
                 } else {
                     Brush.verticalGradient(
