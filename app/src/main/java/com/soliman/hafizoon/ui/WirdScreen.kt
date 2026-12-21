@@ -49,7 +49,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberUpdatedState
+import com.soliman.hafizoon.audio.AndroidSpeechSource
 import com.soliman.hafizoon.audio.AyahAudio
+import com.soliman.hafizoon.audio.LevenshteinAligner
+import com.soliman.hafizoon.audio.SpeechConsent
+import com.soliman.hafizoon.audio.SpeechProblem
+import com.soliman.hafizoon.audio.TasmeeText
+import com.soliman.hafizoon.audio.WordState
 import com.soliman.hafizoon.audio.Player
 import com.soliman.hafizoon.audio.Recorder
 import com.soliman.hafizoon.audio.reciterById
@@ -177,6 +186,70 @@ fun WirdScreen(
         if (f.exists()) player.play(f, "ab-b")
     }
 
+    val speech = remember { AndroidSpeechSource(ctx) }
+    var listening by remember { mutableStateOf(false) }
+    var confirmed by remember(current?.surah, current?.ayah) { mutableStateOf(0) }
+    var speechStates by remember(current?.surah, current?.ayah) { mutableStateOf<List<WordState>?>(null) }
+    var speechNote by remember(current?.surah, current?.ayah) { mutableStateOf<String?>(null) }
+    var askOnline by remember { mutableStateOf(false) }
+
+    val speechHandler = rememberUpdatedState<(String, Boolean) -> Unit> { text, isFinal ->
+        val s = current ?: return@rememberUpdatedState
+        val expected = TasmeeText.words(quran.ayahText(s.surah, s.ayah))
+        val heard = TasmeeText.words(text)
+        if (heard.isEmpty() || expected.isEmpty()) return@rememberUpdatedState
+        val remaining = expected.drop(confirmed)
+        if (remaining.isEmpty()) return@rememberUpdatedState
+        val st = LevenshteinAligner.states(remaining, heard)
+        val prefix = st.takeWhile { it == WordState.CORRECT }.size
+        speechStates = List(confirmed) { WordState.CORRECT } + st
+        if (isFinal) {
+            confirmed = (confirmed + prefix).coerceAtMost(expected.size)
+            if (confirmed >= expected.size) {
+                speech.stop()
+                listening = false
+                speechNote = "سمّعت الآية كاملة — اضغط «ثبّت» لو تمام."
+            }
+        }
+    }
+
+    val speechError = rememberUpdatedState<(SpeechProblem, String) -> Unit> { problem, message ->
+        if (problem != SpeechProblem.OTHER) listening = false
+        speechNote = message
+    }
+
+    DisposableEffect(speech) {
+        speech.onHeard = { t, f -> speechHandler.value(t, f) }
+        speech.onError = { p, m -> speechError.value(p, m) }
+        onDispose {
+            speech.onHeard = null
+            speech.onError = null
+            speech.release()
+        }
+    }
+
+    fun beginListening() {
+        val granted = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        if (!SpeechConsent.answered(ctx) && !speech.isOnDevice()) {
+            askOnline = true
+            return
+        }
+        speechNote = null
+        confirmed = 0
+        speechStates = null
+        speech.start()
+        listening = true
+    }
+
+    fun stopListening() {
+        speech.stop()
+        listening = false
+    }
+
     fun resetForNext() {
         revealed = false
         hidden = emptySet()
@@ -187,6 +260,7 @@ fun WirdScreen(
         val s = current ?: return
         player.stop()
         if (recorder.recording) recorder.stop()
+        if (listening) stopListening()
         srs.record(s.surah, s.ayah, remembered, today)
         if (remembered) fixed++ else {
             missed++
@@ -196,6 +270,34 @@ fun WirdScreen(
             index++
             resetForNext()
         }
+    }
+
+    if (askOnline) {
+        AlertDialog(
+            onDismissRequest = { askOnline = false },
+            title = { Text("التسميع بالنت") },
+            text = {
+                Text(
+                    "جهازك مش فيه حزمة العربية للتعرّف على الكلام من غير نت. " +
+                        "لو كمّلت، صوتك هيتبعت لخدمة التعرّف عشان تتعرّف الكلمات. " +
+                        "تقدر تقفل الخيار ده وتبقى التسميع على الجهاز بس."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    SpeechConsent.set(ctx, true)
+                    askOnline = false
+                    beginListening()
+                }) { Text("موافق، ابعت الصوت") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    SpeechConsent.set(ctx, false)
+                    askOnline = false
+                    speechNote = "التسميع بالنت مقفول. فعّل حزمة العربية في إعدادات الجهاز عشان يشتغل من غير نت."
+                }) { Text("مش دلوقتي") }
+            }
+        )
     }
 
     GlassBackground(d) {
@@ -315,6 +417,7 @@ fun WirdScreen(
                                 revealed = revealed,
                                 hidden = hidden,
                                 similars = similars,
+                                states = speechStates,
                                 onRevealAll = {
                                     if (!revealed) {
                                         revealed = true
@@ -373,6 +476,15 @@ fun WirdScreen(
                         onToggleRecord = { toggleRecord() },
                         onPlayTake = { playTake() },
                         error = recordingError
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+                    SpeechCard(
+                        listening = listening,
+                        note = speechNote,
+                        progress = if (speechStates == null) 0 to 0 else
+                            speechStates!!.count { it == WordState.CORRECT } to speechStates!!.size,
+                        onToggle = { if (listening) stopListening() else beginListening() }
                     )
 
                     if (compare.isNotEmpty()) {
@@ -462,6 +574,7 @@ private fun AyahBody(
     revealed: Boolean,
     hidden: Set<Int>,
     similars: List<Similar>,
+    states: List<WordState>?,
     onRevealAll: () -> Unit,
     onToggleWord: (Int, Boolean) -> Unit
 ) {
@@ -512,7 +625,7 @@ private fun AyahBody(
     val words = remember(text) { ArabicText.words(text) }
     val ranges = remember(text, mode, hidden, similarWords) { ArrayList<IntArray>(words.size) }
 
-    val annotated: AnnotatedString = remember(text, mode, hidden, similarWords) {
+    val annotated: AnnotatedString = remember(text, mode, hidden, similarWords, states) {
         ranges.clear()
         buildAnnotatedString {
             words.forEachIndexed { i, wd ->
@@ -538,6 +651,14 @@ private fun AyahBody(
                 }
                 if (mode == HideMode.Words && hidden.contains(i)) {
                     addStyle(SpanStyle(color = d.muted), start, end)
+                }
+                val st = states?.getOrNull(i)
+                if (st != null) {
+                    when (st) {
+                        WordState.CORRECT -> addStyle(SpanStyle(color = d.primary), start, end)
+                        WordState.WRONG -> addStyle(SpanStyle(color = d.accent, textDecoration = TextDecoration.Underline), start, end)
+                        WordState.HIDDEN -> addStyle(SpanStyle(color = d.muted.copy(alpha = 0.55f)), start, end)
+                    }
                 }
             }
         }
@@ -597,6 +718,39 @@ private fun CompareCard(quran: Quran, similars: List<Similar>, onDismiss: () -> 
             )
             Spacer(Modifier.height(10.dp))
             GlassButton(d, label = "تم", onClick = onDismiss)
+        }
+    }
+}
+
+@Composable
+private fun SpeechCard(
+    listening: Boolean,
+    note: String?,
+    progress: Pair<Int, Int>,
+    onToggle: () -> Unit
+) {
+    val d = LocalDirection.current
+    GlassCard(d, Modifier.padding(horizontal = 16.dp), radius = 24.dp) {
+        Column(Modifier.padding(14.dp)) {
+            Text("سمّع الآية", style = MaterialTheme.typography.titleSmall, color = d.ink)
+            Spacer(Modifier.height(10.dp))
+            GlassButton(
+                d,
+                strong = listening,
+                label = if (listening) "أوقف التسميع" else "ابدأ التسميع",
+                onClick = onToggle
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                when {
+                    note != null -> note
+                    listening -> "بيسمعك… الكلمات اللي بتقولها بتتعلّم، والغلط بيتسطّر."
+                    progress.second > 0 -> "قلت ${progress.first} من ${progress.second} كلمة."
+                    else -> "دوس وابدأ تقول الآية، والتطبيق يتابعك كلمة بكلمة."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = d.muted
+            )
         }
     }
 }
