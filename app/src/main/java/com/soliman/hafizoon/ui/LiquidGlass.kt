@@ -447,20 +447,10 @@ fun LiquidFloatingNavBar(
     val bounds = remember { androidx.compose.runtime.mutableStateMapOf<Int, androidx.compose.ui.geometry.Rect>() }
     var barHeight by remember { mutableStateOf(0) }
     val target = bounds[selectedIndex] ?: androidx.compose.ui.geometry.Rect.Zero
-    val x = remember { Animatable(0f) }
-    val w = remember { Animatable(0f) }
     val indicatorHeight = 56.dp
-
-    LaunchedEffect(target, a11y.reducedMotion) {
-        if (target.width <= 0f) return@LaunchedEffect
-        if (a11y.reducedMotion) {
-            x.snapTo(target.left)
-            w.snapTo(target.width)
-        } else {
-            launch { x.animateTo(target.left, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
-            launch { w.animateTo(target.width, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)) }
-        }
-    }
+    val spec = liquidSpring()
+    val indX by animateFloatAsState(targetValue = target.left, animationSpec = spec, label = "navX")
+    val indW by animateFloatAsState(targetValue = target.width, animationSpec = spec, label = "navW")
 
     LiquidGlassCard(
         d,
@@ -478,12 +468,12 @@ fun LiquidFloatingNavBar(
                 .padding(horizontal = 8.dp, vertical = 7.dp)
                 .onSizeChanged { barHeight = it.height }
         ) {
-            if (target.width > 0f && barHeight > 0) {
+            if (indW > 0f && barHeight > 0) {
                 val indH = with(density) { indicatorHeight.toPx() }
                 Box(
                     Modifier
-                        .absoluteOffset { IntOffset(x.value.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
-                        .width(with(density) { w.value.toDp() })
+                        .absoluteOffset { IntOffset(indX.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
+                        .width(with(density) { indW.toDp() })
                         .height(indicatorHeight)
                         .shadow(
                             elevation = 7.dp,
