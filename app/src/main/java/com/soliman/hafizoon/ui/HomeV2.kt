@@ -114,6 +114,7 @@ fun HomeV2(
                 Look.Classic -> HeroClassic(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
                 Look.Modern -> HeroModern(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
                 Look.Dark -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Glass -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
             }
 
             Column(Modifier.padding(horizontal = 18.dp)) {

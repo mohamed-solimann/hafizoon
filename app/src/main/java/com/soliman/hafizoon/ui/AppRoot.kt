@@ -92,7 +92,12 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
         containerColor = dir.bg,
         bottomBar = {
             if (tabbed) {
-                BottomBar(
+                if (dir.look == Look.Glass) {
+                    GlassNavBar(current = current, onPick = { dest ->
+                        stack.clear()
+                        stack.add(dest)
+                    })
+                } else BottomBar(
                     current = current,
                     onPick = { dest ->
                         stack.clear()
@@ -108,7 +113,18 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, initial: String? = null) {
                 .padding(bottom = padding.calculateBottomPadding())
         ) {
             when (val d = current) {
-                is Dest.Home -> HomeV2(
+                is Dest.Home -> if (dir.look == Look.Glass) HomeGlass(
+                    hafiz = hafiz,
+                    quran = quran,
+                    onStartMemorize = { p: Portion ->
+                        stack.add(Dest.Memorize(p.surah, p.from, p.to, p.id, null))
+                    },
+                    onOpenPlan = { stack.add(Dest.Plan) },
+                    onOpenReview = { stack.add(Dest.Review) },
+                    onOpenSets = { stack.add(Dest.Sets) },
+                    onOpenStats = { stack.add(Dest.Stats) },
+                    onOpenSettings = { stack.add(Dest.Settings) }
+                ) else HomeV2(
                     hafiz = hafiz,
                     quran = quran,
                     onStartMemorize = { p: Portion ->

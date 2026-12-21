@@ -53,58 +53,29 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb shell pm grant com.soliman.hafizoon android.permission.RECORD_AUDIO
             mkdir -p shots
-            adb shell wm size 320x640
-            adb shell wm density 160
-            sleep 2
-            adb shell am force-stop com.soliman.hafizoon
-            sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen home
-            sleep 8
-            adb exec-out screencap -p > shots/small_320x640_home.png
-            adb shell am force-stop com.soliman.hafizoon
-            sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen memorize
-            sleep 10
-            adb exec-out screencap -p > shots/small_320x640_memorize.png
-            adb shell wm size 360x640
-            adb shell wm density 160
-            sleep 2
-            adb shell am force-stop com.soliman.hafizoon
-            sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen home
-            sleep 8
-            adb exec-out screencap -p > shots/mid_360x640_home.png
-            adb shell am force-stop com.soliman.hafizoon
-            sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen memorize
-            sleep 10
-            adb exec-out screencap -p > shots/mid_360x640_memorize.png
             adb shell wm size 393x851
             adb shell wm density 160
             sleep 2
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen home
-            sleep 8
-            adb exec-out screencap -p > shots/pixel_393x851_home.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen home
+            sleep 9
+            adb exec-out screencap -p > shots/glass_light_home.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen memorize
-            sleep 10
-            adb exec-out screencap -p > shots/pixel_393x851_memorize.png
-            adb shell wm size 412x915
-            adb shell wm density 160
-            sleep 2
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen memorize
+            sleep 12
+            adb exec-out screencap -p > shots/glass_light_memorize.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen home
-            sleep 8
-            adb exec-out screencap -p > shots/large_412x915_home.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen home
+            sleep 9
+            adb exec-out screencap -p > shots/glass_dark_home.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
-            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme a --es screen memorize
-            sleep 10
-            adb exec-out screencap -p > shots/large_412x915_memorize.png
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen memorize
+            sleep 12
+            adb exec-out screencap -p > shots/glass_dark_memorize.png
             adb shell wm size reset
             adb shell wm density reset
             ls -la shots

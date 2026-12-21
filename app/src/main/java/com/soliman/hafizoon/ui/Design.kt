@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.soliman.hafizoon.R
 
-enum class Look { Classic, Modern, Dark }
+enum class Look { Classic, Modern, Dark, Glass }
 
 data class Direction(
     val id: String,
@@ -124,7 +124,53 @@ val DirNight = Direction(
     body = Cairo
 )
 
-val DIRECTIONS = listOf(DirClassic, DirModern, DirNight)
+/** G - مصحف زجاجي: liquid glass over cream paper and emerald light. */
+val DirGlassLight = Direction(
+    id = "g",
+    name = "مصحف زجاجي",
+    look = Look.Glass,
+    bg = Color(0xFFF4ECDA),
+    surface = Color(0x33FFFFFF),
+    surfaceAlt = Color(0x22FFFFFF),
+    ink = Color(0xFF17251E),
+    muted = Color(0xFF6E6350),
+    primary = Color(0xFF0E3B2E),
+    onPrimary = Color(0xFFF9F3E4),
+    accent = Color(0xFFB08D3F),
+    onAccent = Color(0xFF221B08),
+    line = Color(0x66FFFFFF),
+    heroStart = Color(0xFF0E3B2E),
+    heroEnd = Color(0xFF17553C),
+    radius = 28.dp,
+    dark = false,
+    display = Amiri,
+    body = Cairo
+)
+
+/** H - ليل زجاجي: the same glass over a dark room with gold light. */
+val DirGlassDark = Direction(
+    id = "h",
+    name = "ليل زجاجي",
+    look = Look.Glass,
+    bg = Color(0xFF080C10),
+    surface = Color(0x1FFFFFFF),
+    surfaceAlt = Color(0x14FFFFFF),
+    ink = Color(0xFFF1F6FA),
+    muted = Color(0xFF9AAAB6),
+    primary = Color(0xFFDDB25C),
+    onPrimary = Color(0xFF171105),
+    accent = Color(0xFF49D6A6),
+    onAccent = Color(0xFF04231A),
+    line = Color(0x33FFFFFF),
+    heroStart = Color(0xFF101C25),
+    heroEnd = Color(0xFF080C10),
+    radius = 28.dp,
+    dark = true,
+    display = Cairo,
+    body = Cairo
+)
+
+val DIRECTIONS = listOf(DirClassic, DirModern, DirNight, DirGlassLight, DirGlassDark)
 
 val LocalDirection = staticCompositionLocalOf { DirClassic }
 

@@ -194,10 +194,13 @@ fun MemorizeV2(
                     .aspectRatio(0.5f)
                     .align(Alignment.Center)
                     .then(
-                        if (d.look == Look.Modern) Modifier.shadow(14.dp, RoundedCornerShape(d.radius))
-                        else Modifier.border(1.dp, d.line, RoundedCornerShape(d.radius * 0.5f))
+                        when (d.look) {
+                            Look.Modern -> Modifier.shadow(14.dp, RoundedCornerShape(d.radius))
+                            Look.Glass -> Modifier.shadow(18.dp, RoundedCornerShape(d.radius), ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.45f))
+                            else -> Modifier.border(1.dp, d.line, RoundedCornerShape(d.radius * 0.5f))
+                        }
                     )
-                    .clip(RoundedCornerShape(if (d.look == Look.Modern) d.radius else d.radius * 0.5f))
+                    .clip(RoundedCornerShape(if (d.look == Look.Modern || d.look == Look.Glass) d.radius else d.radius * 0.5f))
                     .background(if (d.dark) Color(0xFF0F1620) else Color.White)
             ) {
                 val bmp = bitmap
@@ -412,11 +415,14 @@ private fun Control(
     Surface(
         modifier = modifier
             .then(
-                if (d.look == Look.Modern) Modifier.shadow(6.dp, RoundedCornerShape(d.radius * 0.6f))
-                else Modifier.border(1.dp, d.line, RoundedCornerShape(d.radius * 0.6f))
+                when (d.look) {
+                    Look.Modern -> Modifier.shadow(6.dp, RoundedCornerShape(d.radius * 0.6f))
+                    Look.Glass -> Modifier.shadow(10.dp, RoundedCornerShape(d.radius * 0.6f), ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
+                    else -> Modifier.border(1.dp, d.line, RoundedCornerShape(d.radius * 0.6f))
+                }
             ),
         shape = RoundedCornerShape(d.radius * 0.6f),
-        color = if (active) d.primary else d.surface
+        color = if (active) d.primary else if (d.look == Look.Glass) Color.White.copy(alpha = if (d.dark) 0.16f else 0.55f) else d.surface
     ) {
         Row(
             Modifier
