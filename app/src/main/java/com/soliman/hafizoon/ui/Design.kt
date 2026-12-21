@@ -7,7 +7,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -160,10 +162,32 @@ fun HafizoonTheme(direction: Direction = LocalDirection.current, content: @Compo
             outline = direction.line
         )
     }
+    val display = androidx.compose.ui.text.TextStyle.Default
     val base = Typography(
-        displayLarge = TextStyle(fontFamily = direction.display, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 52.sp),
-        displayMedium = TextStyle(fontFamily = direction.display, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 44.sp),
-        headlineMedium = TextStyle(fontFamily = direction.display, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 34.sp),
+        displayLarge = TextStyle(
+            fontFamily = direction.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 40.sp,
+            lineHeight = 58.sp,
+            platformStyle = PlatformTextStyle(includeFontPadding = true),
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+        ),
+        displayMedium = TextStyle(
+            fontFamily = direction.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 32.sp,
+            lineHeight = 48.sp,
+            platformStyle = PlatformTextStyle(includeFontPadding = true),
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+        ),
+        headlineMedium = TextStyle(
+            fontFamily = direction.display,
+            fontWeight = FontWeight.Bold,
+            fontSize = 24.sp,
+            lineHeight = 38.sp,
+            platformStyle = PlatformTextStyle(includeFontPadding = true),
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
+        ),
         titleLarge = TextStyle(fontFamily = direction.body, fontWeight = FontWeight.Bold, fontSize = 19.sp, lineHeight = 28.sp),
         titleMedium = TextStyle(fontFamily = direction.body, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp),
         titleSmall = TextStyle(fontFamily = direction.body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 20.sp),
