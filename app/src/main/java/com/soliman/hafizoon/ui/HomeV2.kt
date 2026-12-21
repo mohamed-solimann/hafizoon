@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -102,15 +103,17 @@ fun HomeV2(
             }
         }
 
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = maxHeight < 700.dp
         Column(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
         ) {
             when (d.look) {
-                Look.Classic -> HeroClassic(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
-                Look.Modern -> HeroModern(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
-                Look.Dark -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Classic -> HeroClassic(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Modern -> HeroModern(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
+                Look.Dark -> HeroDark(d, hafiz, quran, today, todayPortions, target, onOpenSettings, onOpenPlan, compact, onStartMemorize.let { f -> { target?.let(f) } })
             }
 
             Column(Modifier.padding(horizontal = 18.dp)) {
@@ -202,13 +205,14 @@ fun HomeV2(
                 Spacer(Modifier.height(44.dp))
             }
         }
+        }
     }
 }
 
 @Composable
 private fun HeroClassic(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, compact: Boolean, onStart: () -> Unit
 ) {
     Box(
         Modifier
@@ -242,7 +246,7 @@ private fun HeroClassic(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 34.dp, bottom = 26.dp),
+                .padding(top = if (compact) 22.dp else 34.dp, bottom = if (compact) 18.dp else 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("۞", color = d.accent, fontSize = 18.sp)
@@ -251,14 +255,14 @@ private fun HeroClassic(
                 "حافظون",
                 style = MaterialTheme.typography.displayLarge,
                 color = d.onPrimary,
-                fontSize = 42.sp
+                fontSize = if (compact) 34.sp else 42.sp
             )
             Text(
                 "${Dates.weekday(today)} ${Dates.pretty(today)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = d.onPrimary.copy(alpha = 0.7f)
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
             TodayBlock(d, quran, todayPortions, target, onStart)
         }
         Box(
@@ -278,14 +282,14 @@ private fun HeroClassic(
 @Composable
 private fun HeroModern(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, compact: Boolean, onStart: () -> Unit
 ) {
     Column(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .statusBarsPadding()
-            .padding(top = 22.dp)
+            .padding(top = if (compact) 12.dp else 22.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -312,7 +316,7 @@ private fun HeroModern(
                 Icon(Ico.Settings, contentDescription = "الإعدادات", tint = d.ink, modifier = Modifier.size(19.dp))
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
         Surface(
             shape = RoundedCornerShape(d.radius),
             color = d.primary,
@@ -330,7 +334,7 @@ private fun HeroModern(
 @Composable
 private fun HeroDark(
     d: Direction, hafiz: Hafiz, quran: Quran, today: String,
-    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, onStart: () -> Unit
+    todayPortions: List<Portion>, target: Portion?, onSettings: () -> Unit, onPlan: () -> Unit, compact: Boolean, onStart: () -> Unit
 ) {
     Box(
         Modifier
@@ -353,7 +357,7 @@ private fun HeroDark(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .statusBarsPadding()
-                .padding(top = 22.dp, bottom = 8.dp)
+                .padding(top = if (compact) 12.dp else 22.dp, bottom = 8.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -381,7 +385,7 @@ private fun HeroDark(
                     Icon(Ico.Settings, contentDescription = "الإعدادات", tint = d.ink, modifier = Modifier.size(19.dp))
                 }
             }
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
             Surface(
                 shape = RoundedCornerShape(d.radius),
                 color = d.surface.copy(alpha = 0.92f),
