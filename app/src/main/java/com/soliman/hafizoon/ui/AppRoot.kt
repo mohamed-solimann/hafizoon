@@ -56,7 +56,7 @@ sealed class Dest {
 }
 
 @Composable
-fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null) {
+fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null, initialMode: String? = null) {
     val stack = remember { mutableStateListOf<Dest>() }
     var ready by remember { mutableStateOf(false) }
     if (!ready) {
@@ -180,7 +180,12 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null) 
                     hafiz = hafiz,
                     quran = quran,
                     srs = srs,
-                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+                    onBack = { if (stack.size > 1) stack.removeAt(stack.size - 1) },
+                    initialMode = when (initialMode) {
+                        "first" -> HideMode.FirstLetter
+                        "words" -> HideMode.Words
+                        else -> HideMode.Whole
+                    }
                 )
 
                 is Dest.Settings -> SettingsScreen(

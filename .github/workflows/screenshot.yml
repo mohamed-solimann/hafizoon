@@ -118,6 +118,21 @@ jobs:
             adb exec-out screencap -p > shots/12_wird.png
             adb shell am force-stop com.soliman.hafizoon
             sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen wird --es mode first
+            sleep 9
+            adb exec-out screencap -p > shots/14_wird_first.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme g --es screen wird --es mode words
+            sleep 9
+            adb exec-out screencap -p > shots/15_wird_words.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
+            adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen wird --es mode words
+            sleep 9
+            adb exec-out screencap -p > shots/16_wird_words_night.png
+            adb shell am force-stop com.soliman.hafizoon
+            sleep 1
             adb shell am start -n com.soliman.hafizoon/.MainActivity --es demo 1 --es theme h --es screen wird
             sleep 9
             adb exec-out screencap -p > shots/13_wird_night.png

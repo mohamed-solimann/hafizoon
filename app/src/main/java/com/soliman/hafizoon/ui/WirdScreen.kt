@@ -2,6 +2,7 @@ package com.soliman.hafizoon.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,33 +32,54 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.soliman.hafizoon.data.ArabicText
 import com.soliman.hafizoon.data.AyahState
 import com.soliman.hafizoon.data.Dates
 import com.soliman.hafizoon.data.Hafiz
 import com.soliman.hafizoon.data.Quran
+import com.soliman.hafizoon.data.Similar
+import com.soliman.hafizoon.data.Similars
 import com.soliman.hafizoon.data.SrsStore
 import com.soliman.hafizoon.data.Wird
 import com.soliman.hafizoon.data.WirdSeed
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+enum class HideMode(val label: String) {
+    Whole("الآية"),
+    FirstLetter("أول حرف"),
+    Words("كلمات مختارة")
+}
 
 @Composable
 fun WirdScreen(
     hafiz: Hafiz,
     quran: Quran,
     srs: SrsStore,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    initialMode: HideMode = HideMode.Whole
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
 
     var wird by remember { mutableStateOf<Wird?>(null) }
     var index by remember { mutableStateOf(0) }
+    var mode by remember { mutableStateOf(initialMode) }
     var revealed by remember { mutableStateOf(false) }
+    var hidden by remember { mutableStateOf(setOf<Int>()) }
     var fixed by remember { mutableStateOf(0) }
     var missed by remember { mutableStateOf(0) }
     var done by remember { mutableStateOf(false) }
+    var similars by remember { mutableStateOf<List<Similar>>(emptyList()) }
+    var compare by remember { mutableStateOf<List<Similar>>(emptyList()) }
 
     LaunchedEffect(today) {
         WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews, today)
@@ -67,6 +89,31 @@ fun WirdScreen(
     val w = wird
     val picks = w?.picks ?: emptyList()
     val current: AyahState? = picks.getOrNull(index)
+
+    // look-alike detection runs once per ayah, off the main thread
+    LaunchedEffect(current?.surah, current?.ayah) {
+        val s = current ?: return@LaunchedEffect
+        similars = withContext(Dispatchers.Default) { Similars.find(quran, s.surah, s.ayah) }
+    }
+
+    fun resetForNext() {
+        revealed = false
+        hidden = emptySet()
+        compare = emptyList()
+    }
+
+    fun grade(remembered: Boolean) {
+        val s = current ?: return
+        srs.record(s.surah, s.ayah, remembered, today)
+        if (remembered) fixed++ else {
+            missed++
+            if (similars.isNotEmpty()) compare = similars
+        }
+        if (index + 1 >= picks.size) done = true else {
+            index++
+            resetForNext()
+        }
+    }
 
     GlassBackground(d) {
         Column(
@@ -90,7 +137,14 @@ fun WirdScreen(
                         .clickable { onBack() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Ico.ChevronLeft, contentDescription = "رجوع", tint = d.ink, modifier = Modifier.size(18.dp).graphicsLayer(rotationZ = 180f))
+                    Icon(
+                        Ico.ChevronLeft,
+                        contentDescription = "رجوع",
+                        tint = d.ink,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .graphicsLayer(rotationZ = 180f)
+                    )
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -115,7 +169,7 @@ fun WirdScreen(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
 
             when {
                 w == null -> Unit
@@ -151,6 +205,17 @@ fun WirdScreen(
                 }
 
                 current != null -> {
+                    if (!done) {
+                        ModeRow(
+                            mode = mode,
+                            onPick = {
+                                mode = it
+                                resetForNext()
+                            }
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+
                     GlassCard(d, Modifier.padding(horizontal = 16.dp), radius = 28.dp) {
                         Column(Modifier.padding(20.dp)) {
                             Text(
@@ -159,56 +224,58 @@ fun WirdScreen(
                                 color = d.muted
                             )
                             Spacer(Modifier.height(12.dp))
-                            Box(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(d.ink.copy(alpha = 0.04f))
-                                    .clickable {
-                                        if (!revealed) {
-                                            revealed = true
-                                            srs.recordHint(current.surah, current.ayah)
-                                        }
+
+                            AyahBody(
+                                text = quran.ayahText(current.surah, current.ayah),
+                                mode = mode,
+                                revealed = revealed,
+                                hidden = hidden,
+                                similars = similars,
+                                onRevealAll = {
+                                    if (!revealed) {
+                                        revealed = true
+                                        srs.recordHint(current.surah, current.ayah)
                                     }
-                                    .padding(horizontal = 16.dp, vertical = 20.dp)
-                            ) {
-                                if (revealed) {
+                                },
+                                onToggleWord = { i, wasHidden ->
+                                    hidden = if (wasHidden) hidden - i else hidden + i
+                                    if (wasHidden) srs.recordHint(current.surah, current.ayah)
+                                }
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "درجة الثقة ${current.score} • تكررت ${current.reps} • تعثرت ${current.lapses}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = d.muted,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (mode == HideMode.Words && hidden.isNotEmpty()) {
                                     Text(
-                                        quran.ayahText(current.surah, current.ayah),
-                                        style = MaterialTheme.typography.displayMedium,
-                                        color = d.ink,
-                                        textAlign = TextAlign.Center,
-                                        modifier = Modifier.fillMaxWidth(),
-                                        fontSize = 26.sp,
-                                        lineHeight = 46.sp
+                                        "أظهر الكل",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = d.accent,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                hidden = emptySet()
+                                                srs.recordHint(current.surah, current.ayah)
+                                            }
+                                            .padding(horizontal = 8.dp, vertical = 4.dp)
                                     )
-                                } else {
-                                    Column(
-                                        Modifier.fillMaxWidth(),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Text(
-                                            "• • • • • • • • • •",
-                                            color = d.muted,
-                                            fontSize = 22.sp,
-                                            lineHeight = 34.sp
-                                        )
-                                        Spacer(Modifier.height(8.dp))
-                                        Text(
-                                            "اضغط للكشف — الكشف بيتحسب تلميح",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = d.muted
-                                        )
-                                    }
                                 }
                             }
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                "درجة الثقة ${current.score} • تكررت ${current.reps} • تعثرت ${current.lapses}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = d.muted
-                            )
                         }
+                    }
+
+                    if (compare.isNotEmpty()) {
+                        Spacer(Modifier.height(12.dp))
+                        CompareCard(
+                            quran = quran,
+                            similars = compare,
+                            onDismiss = { compare = emptyList() }
+                        )
                     }
 
                     Spacer(Modifier.height(14.dp))
@@ -220,18 +287,10 @@ fun WirdScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Box(Modifier.weight(1f)) {
-                            GlassButton(d, strong = true, label = "ثبّت", onClick = {
-                                srs.record(current.surah, current.ayah, true, today)
-                                fixed++
-                                advance(picks, index, onDone = { done = true }) { index = it; revealed = false }
-                            })
+                            GlassButton(d, strong = true, label = "ثبّت", onClick = { grade(true) })
                         }
                         Box(Modifier.weight(1f)) {
-                            GlassButton(d, label = "تعثر", onClick = {
-                                srs.record(current.surah, current.ayah, false, today)
-                                missed++
-                                advance(picks, index, onDone = { done = true }) { index = it; revealed = false }
-                            })
+                            GlassButton(d, label = "تعثر", onClick = { grade(false) })
                         }
                     }
 
@@ -256,13 +315,167 @@ fun WirdScreen(
     }
 }
 
-private fun advance(
-    picks: List<AyahState>,
-    index: Int,
-    onDone: () -> Unit,
-    set: (Int) -> Unit
+@Composable
+private fun ModeRow(mode: HideMode, onPick: (HideMode) -> Unit) {
+    val d = LocalDirection.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        HideMode.values().forEach { m ->
+            val on = m == mode
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (on) d.primary.copy(alpha = 0.16f) else d.surface.copy(alpha = 0.5f))
+                    .clickable { onPick(m) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
+                Text(
+                    m.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (on) d.ink else d.muted
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AyahBody(
+    text: String,
+    mode: HideMode,
+    revealed: Boolean,
+    hidden: Set<Int>,
+    similars: List<Similar>,
+    onRevealAll: () -> Unit,
+    onToggleWord: (Int, Boolean) -> Unit
 ) {
-    if (index + 1 >= picks.size) onDone() else set(index + 1)
+    val d = LocalDirection.current
+    val similarWords = remember(text, similars) {
+        if (similars.isEmpty()) emptySet()
+        else similars.flatMap { Similars.sharedWords(text, it.text) }.toSet()
+    }
+
+    if (mode != HideMode.Words && !revealed) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .background(d.ink.copy(alpha = 0.04f))
+                .clickable { onRevealAll() }
+                .padding(horizontal = 16.dp, vertical = 22.dp)
+        ) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (mode == HideMode.FirstLetter) {
+                    val words = ArabicText.words(text)
+                    Text(
+                        words.joinToString(" ") { ArabicText.firstLetter(it) },
+                        color = d.muted,
+                        fontSize = 24.sp,
+                        lineHeight = 44.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(10.dp))
+                } else {
+                    Text("• • • • • • • • • •", color = d.muted, fontSize = 22.sp, lineHeight = 34.sp)
+                    Spacer(Modifier.height(10.dp))
+                }
+                Text(
+                    if (mode == HideMode.FirstLetter) "اضغط للكشف الكامل — بيتحسب تلميح"
+                    else "اضغط للكشف — الكشف بيتحسب تلميح",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = d.muted
+                )
+            }
+        }
+        return
+    }
+
+    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val words = remember(text) { ArabicText.words(text) }
+    val ranges = remember(text, mode, hidden, similarWords) { ArrayList<IntArray>(words.size) }
+
+    val annotated: AnnotatedString = remember(text, mode, hidden, similarWords) {
+        ranges.clear()
+        buildAnnotatedString {
+            words.forEachIndexed { i, wd ->
+                if (i > 0) append(" ")
+                val shown = when {
+                    mode == HideMode.FirstLetter -> wd.text
+                    mode == HideMode.Words && hidden.contains(i) -> ArabicText.mask(wd)
+                    else -> wd.text
+                }
+                val start = length
+                append(shown)
+                val end = length
+                ranges.add(intArrayOf(start, end))
+                if (mode == HideMode.Words && similarWords.contains(ArabicText.normalize(wd.text))) {
+                    addStyle(SpanStyle(background = d.accent.copy(alpha = 0.24f)), start, end)
+                }
+                if (mode == HideMode.Words && hidden.contains(i)) {
+                    addStyle(SpanStyle(color = d.muted), start, end)
+                }
+            }
+        }
+    }
+
+    Text(
+        annotated,
+        style = MaterialTheme.typography.displayMedium,
+        color = d.ink,
+        textAlign = TextAlign.Center,
+        fontSize = 26.sp,
+        lineHeight = 46.sp,
+        onTextLayout = { layout = it },
+        modifier = Modifier
+            .fillMaxWidth()
+            .pointerInput(mode, annotated) {
+                if (mode != HideMode.Words) return@pointerInput
+                detectTapGestures { pos ->
+                    val off = layout?.getOffsetForPosition(pos) ?: return@detectTapGestures
+                    val idx = ranges.indexOfFirst { off >= it[0] && off < it[1] }
+                    if (idx >= 0) onToggleWord(idx, hidden.contains(idx))
+                }
+            }
+            .padding(vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun CompareCard(quran: Quran, similars: List<Similar>, onDismiss: () -> Unit) {
+    val d = LocalDirection.current
+    GlassCard(d, Modifier.padding(horizontal = 16.dp), radius = 24.dp) {
+        Column(Modifier.padding(16.dp)) {
+            Text("تشابه — قارن الفرق", style = MaterialTheme.typography.titleSmall, color = d.ink)
+            Spacer(Modifier.height(6.dp))
+            similars.forEach { s ->
+                Text(
+                    quran.rangeText(s.surah, s.ayah, s.ayah),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = d.accent
+                )
+                Text(
+                    s.text,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = d.ink,
+                    fontSize = 19.sp,
+                    lineHeight = 34.sp
+                )
+                Spacer(Modifier.height(8.dp))
+            }
+            Text(
+                "الكلمات المظللة في الآية هي اللي بتتشابه مع اللي فوق.",
+                style = MaterialTheme.typography.bodySmall,
+                color = d.muted
+            )
+            Spacer(Modifier.height(10.dp))
+            GlassButton(d, label = "تم", onClick = onDismiss)
+        }
+    }
 }
 
 /** Compact card for the home screen: today's word at a glance. */

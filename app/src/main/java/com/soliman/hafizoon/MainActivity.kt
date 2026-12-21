@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews)
 
         val screen = intent?.getStringExtra("screen")
+        val mode = intent?.getStringExtra("mode")
         val forced = intent?.getStringExtra("theme")
 
         setContent {
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
                     highContrast = settings.highContrast,
                     reducedMotion = settings.reducedMotion
                 ) {
-                    AppRoot(hafiz = hafiz, quran = quran, srs = srs, initial = screen)
+                    AppRoot(hafiz = hafiz, quran = quran, srs = srs, initial = screen, initialMode = mode)
                 }
             }
         }
