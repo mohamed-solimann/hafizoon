@@ -97,6 +97,35 @@ object Similars {
         return out.sortedByDescending { it.ratio }.take(limit)
     }
 
+    private var freqCache: Map<String, Int>? = null
+
+    /** How often each word occurs across the whole mushaf - rare words are the telling ones. */
+    fun frequency(quran: Quran): Map<String, Int> {
+        freqCache?.let { return it }
+        val counts = HashMap<String, Int>(60000)
+        for (s in 1..114) {
+            for (a in quran.surah(s).ayahs) {
+                for (w in ArabicText.words(a)) {
+                    val n = ArabicText.normalize(w.text)
+                    if (n.length >= 3) counts[n] = (counts[n] ?: 0) + 1
+                }
+            }
+        }
+        freqCache = counts
+        return counts
+    }
+
+    /**
+     * Only the few shared words that actually cause the mix-up: the rarest ones in the
+     * corpus. Highlighting every shared word turns the ayah into a slab of colour.
+     */
+    fun distinctiveShared(quran: Quran, text: String, other: String, limit: Int = 4): Set<String> {
+        val shared = sharedWords(text, other)
+        if (shared.isEmpty()) return emptySet()
+        val freq = frequency(quran)
+        return shared.sortedBy { freq[it] ?: 0 }.take(limit).toSet()
+    }
+
     /** The words of [ayah] that also appear in [other] - what to highlight in a light colour. */
     fun sharedWords(text: String, other: String): Set<String> {
         val mine = ArabicText.words(text).map { ArabicText.normalize(it.text) }.filter { it.length >= 3 }.toSet()

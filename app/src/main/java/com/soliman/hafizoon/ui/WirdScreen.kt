@@ -22,11 +22,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
@@ -42,6 +49,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.soliman.hafizoon.audio.AyahAudio
+import com.soliman.hafizoon.audio.Player
+import com.soliman.hafizoon.audio.Recorder
+import com.soliman.hafizoon.audio.reciterById
 import com.soliman.hafizoon.data.ArabicText
 import com.soliman.hafizoon.data.AyahState
 import com.soliman.hafizoon.data.Dates
@@ -53,7 +64,9 @@ import com.soliman.hafizoon.data.SrsStore
 import com.soliman.hafizoon.data.Wird
 import com.soliman.hafizoon.data.WirdSeed
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 enum class HideMode(val label: String) {
     Whole("الآية"),
@@ -106,6 +119,64 @@ fun WirdScreen(
         similars = withContext(Dispatchers.Default) { Similars.find(quran, s.surah, s.ayah) }
     }
 
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val player = remember { Player(ctx) }
+    val recorder = remember { Recorder(ctx) }
+    val reciter = remember(hafiz.settings.reciter) { reciterById(hafiz.settings.reciter) }
+    var take by remember(current?.surah, current?.ayah) { mutableStateOf(takeFile(ctx, current?.surah ?: 0, current?.ayah ?: 0)) }
+    var recordingError by remember { mutableStateOf<String?>(null) }
+    var takeSeconds by remember(current?.surah, current?.ayah) { mutableStateOf(0) }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            player.stop()
+            recorder.stop()
+        }
+    }
+
+    val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            if (!recorder.start()) recordingError = "لم نتمكن من بدء التسجيل"
+        } else recordingError = "التسجيل يحتاج إذن الميكروفون"
+    }
+
+    fun playReciter() {
+        val s = current ?: return
+        scope.launch {
+            val f = AyahAudio.ensure(ctx, reciter, s.surah, s.ayah) ?: return@launch
+            player.play(f, "ab-a-${s.surah}-${s.ayah}")
+        }
+    }
+
+    fun toggleRecord() {
+        val s = current ?: return
+        if (recorder.recording) {
+            val res = recorder.stop() ?: run {
+                recordingError = "التسجيل فشل، جرّب تاني"
+                return
+            }
+            val target = File(recDir(ctx), "ab_${s.surah}_${s.ayah}.m4a")
+            try {
+                if (target.exists()) target.delete()
+                res.first.renameTo(target)
+            } catch (e: Exception) {
+            }
+            take = if (target.exists()) target else res.first
+            takeSeconds = (res.second / 1000).toInt()
+        } else {
+            val granted = ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                if (!recorder.start()) recordingError = "لم نتمكن من بدء التسجيل"
+            } else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    fun playTake() {
+        val f = take ?: return
+        if (f.exists()) player.play(f, "ab-b")
+    }
+
     fun resetForNext() {
         revealed = false
         hidden = emptySet()
@@ -114,6 +185,8 @@ fun WirdScreen(
 
     fun grade(remembered: Boolean) {
         val s = current ?: return
+        player.stop()
+        if (recorder.recording) recorder.stop()
         srs.record(s.surah, s.ayah, remembered, today)
         if (remembered) fixed++ else {
             missed++
@@ -236,6 +309,7 @@ fun WirdScreen(
                             Spacer(Modifier.height(12.dp))
 
                             AyahBody(
+                                quran = quran,
                                 text = quran.ayahText(current.surah, current.ayah),
                                 mode = mode,
                                 revealed = revealed,
@@ -287,6 +361,19 @@ fun WirdScreen(
                             }
                         }
                     }
+
+                    Spacer(Modifier.height(12.dp))
+                    CompareRow(
+                        hasTake = take != null,
+                        takeSeconds = takeSeconds,
+                        recording = recorder.recording,
+                        playingKey = player.playingKey,
+                        aKey = "ab-a-${current.surah}-${current.ayah}",
+                        onPlayReciter = { playReciter() },
+                        onToggleRecord = { toggleRecord() },
+                        onPlayTake = { playTake() },
+                        error = recordingError
+                    )
 
                     if (compare.isNotEmpty()) {
                         Spacer(Modifier.height(12.dp))
@@ -369,6 +456,7 @@ private fun ModeRow(mode: HideMode, onPick: (HideMode) -> Unit) {
 
 @Composable
 private fun AyahBody(
+    quran: Quran,
     text: String,
     mode: HideMode,
     revealed: Boolean,
@@ -381,7 +469,7 @@ private fun AyahBody(
     val similarWords = remember(text, similars) {
         val best = similars.firstOrNull()
         if (best == null || best.ratio >= 0.95f) emptySet()
-        else Similars.sharedWords(text, best.text)
+        else Similars.distinctiveShared(quran, text, best.text)
     }
 
     if (mode != HideMode.Words && !revealed) {
@@ -441,7 +529,7 @@ private fun AyahBody(
                 if (mode == HideMode.Words && similarWords.contains(ArabicText.normalize(wd.text))) {
                     addStyle(
                         SpanStyle(
-                            background = d.accent.copy(alpha = if (d.dark) 0.22f else 0.13f),
+                            color = if (d.dark) d.accent.copy(alpha = 0.95f) else d.accent,
                             textDecoration = TextDecoration.Underline
                         ),
                         start,
@@ -509,6 +597,71 @@ private fun CompareCard(quran: Quran, similars: List<Similar>, onDismiss: () -> 
             )
             Spacer(Modifier.height(10.dp))
             GlassButton(d, label = "تم", onClick = onDismiss)
+        }
+    }
+}
+
+private fun recDir(ctx: android.content.Context): File {
+    val dir = File(ctx.filesDir, "rec")
+    if (!dir.exists()) dir.mkdirs()
+    return dir
+}
+
+private fun takeFile(ctx: android.content.Context, surah: Int, ayah: Int): File? {
+    if (surah == 0 || ayah == 0) return null
+    val f = File(recDir(ctx), "ab_${surah}_${ayah}.m4a")
+    return if (f.exists()) f else null
+}
+
+@Composable
+private fun CompareRow(
+    hasTake: Boolean,
+    takeSeconds: Int,
+    recording: Boolean,
+    playingKey: String?,
+    aKey: String,
+    onPlayReciter: () -> Unit,
+    onToggleRecord: () -> Unit,
+    onPlayTake: () -> Unit,
+    error: String?
+) {
+    val d = LocalDirection.current
+    GlassCard(d, Modifier.padding(horizontal = 16.dp), radius = 24.dp) {
+        Column(Modifier.padding(14.dp)) {
+            Text("قارن تلاوتك بالقارئ", style = MaterialTheme.typography.titleSmall, color = d.ink)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) {
+                    GlassButton(
+                        d,
+                        label = if (playingKey == aKey) "بيشتغل…" else "القارئ",
+                        onClick = onPlayReciter
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    GlassButton(
+                        d,
+                        strong = recording,
+                        label = if (recording) "أوقف" else if (hasTake) "سجّل تاني" else "سجّل",
+                        onClick = onToggleRecord
+                    )
+                }
+                Box(Modifier.weight(1f)) {
+                    GlassButton(d, label = "تسجيلي", onClick = { if (hasTake) onPlayTake() })
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                when {
+                    error != null -> error
+                    recording -> "بيسجّل… اتكلم بالآية وبعدين أوقف."
+                    hasTake && takeSeconds > 0 -> "عندك تسجيل للآية دي مدته $takeSeconds ثانية — اسمع الاتنين وقارن."
+                    hasTake -> "عندك تسجيل للآية دي — اسمع الاتنين وقارن."
+                    else -> "اسمع القارئ، سجّل نفسك، وبعدين اسمع الاتنين ورا بعض."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (error != null) d.accent else d.muted
+            )
         }
     }
 }
