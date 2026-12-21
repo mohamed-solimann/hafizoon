@@ -485,14 +485,20 @@ fun LiquidFloatingNavBar(
                         .absoluteOffset { IntOffset(x.value.roundToInt(), ((barHeight - indH) / 2f).roundToInt()) }
                         .width(with(density) { w.value.toDp() })
                         .height(indicatorHeight)
+                        .shadow(
+                            elevation = 7.dp,
+                            shape = RoundedCornerShape(50),
+                            ambientColor = Color.Black.copy(alpha = if (d.dark) 0.5f else 0.16f),
+                            spotColor = Color.Black.copy(alpha = if (d.dark) 0.55f else 0.22f)
+                        )
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = if (d.dark) 0.18f else 0.62f))
+                        .background(Color.White.copy(alpha = if (d.dark) 0.24f else 0.92f))
                         .border(
                             1.dp,
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = if (d.dark) 0.28f else 0.75f),
-                                    Color.White.copy(alpha = 0.04f)
+                                    Color.White.copy(alpha = if (d.dark) 0.35f else 0.95f),
+                                    Color.White.copy(alpha = if (d.dark) 0.06f else 0.35f)
                                 )
                             ),
                             RoundedCornerShape(50)
@@ -534,8 +540,11 @@ private fun NavSlot(d: Direction, item: LiquidNavItem, selected: Boolean, onClic
         Spacer(Modifier.height(4.dp))
         Text(
             item.label,
-            style = MaterialTheme.typography.labelSmall,
-            fontSize = 10.sp,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 10.sp,
+                lineHeight = 16.sp,
+                platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = true)
+            ),
             color = if (selected) d.ink else d.muted.copy(alpha = 0.92f)
         )
     }
