@@ -28,7 +28,7 @@ Notes:
   suspect alignment tolerance and the Arabic offline pack first.
 - Housekeeping: delete the temporary PAT (hafizoon-v170) in GitHub settings and verify 401.
 
-## After v1.9.0 (build 48)
+## After v1.9.0
 - Stage 4 «سجل الأخطاء» finished as a real audio list: the row now shows the ayah text, not just the
   reference; the playlist has pause/resume, jump-to-ayah by tapping a row, «من الأول» and «إيقاف»,
   pre-loads the next ayah while the current one plays, leaves a 0.7s gap, auto-scrolls to the playing
