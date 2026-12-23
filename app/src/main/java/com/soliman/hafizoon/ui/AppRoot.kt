@@ -135,7 +135,8 @@ fun AppRoot(hafiz: Hafiz, quran: Quran, srs: SrsStore, initial: String? = null, 
                     onOpenStats = { stack.add(Dest.Stats) },
                     onOpenSettings = { stack.add(Dest.Settings) },
                     srs = srs,
-                    onOpenWird = { stack.add(Dest.Wird) }
+                    onOpenWird = { stack.add(Dest.Wird) },
+                    onOpenErrors = { stack.add(Dest.Errors) }
                 ) else HomeV2(
                     hafiz = hafiz,
                     quran = quran,

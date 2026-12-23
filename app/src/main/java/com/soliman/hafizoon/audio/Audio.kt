@@ -74,32 +74,62 @@ object AyahAudio {
 class Player(private val ctx: Context) {
 
     private var mp: MediaPlayer? = null
+    private var ended = false
     var playingKey by mutableStateOf<String?>(null)
+        private set
+    var paused by mutableStateOf(false)
         private set
 
     fun play(file: File, key: String, onEnd: () -> Unit = {}) {
         stop()
+        ended = false
         try {
             val p = MediaPlayer()
             p.setDataSource(file.absolutePath)
-            p.setOnCompletionListener {
-                playingKey = null
-                onEnd()
-            }
+            p.setOnCompletionListener { finish(onEnd) }
             p.setOnErrorListener { _, _, _ ->
-                playingKey = null
+                finish(onEnd)
                 true
             }
             p.prepare()
             p.start()
             mp = p
             playingKey = key
+            paused = false
         } catch (e: Exception) {
-            playingKey = null
+            finish(onEnd)
+        }
+    }
+
+    /** A completion and a failure both end the ayah, so a playlist never stalls on one bad file. */
+    private fun finish(onEnd: () -> Unit) {
+        if (ended) return
+        ended = true
+        playingKey = null
+        paused = false
+        onEnd()
+    }
+
+    fun pause() {
+        if (paused) return
+        try {
+            if (mp?.isPlaying == true) mp?.pause()
+            paused = true
+        } catch (e: Exception) {
+        }
+    }
+
+    fun resume() {
+        if (!paused) return
+        try {
+            mp?.start()
+            paused = false
+        } catch (e: Exception) {
         }
     }
 
     fun stop() {
+        ended = true
         try {
             mp?.stop()
         } catch (e: Exception) {
@@ -110,6 +140,7 @@ class Player(private val ctx: Context) {
         }
         mp = null
         playingKey = null
+        paused = false
     }
 }
 

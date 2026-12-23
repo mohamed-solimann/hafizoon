@@ -53,7 +53,8 @@ fun HomeGlass(
     onOpenStats: () -> Unit,
     onOpenSettings: () -> Unit,
     srs: SrsStore? = null,
-    onOpenWird: () -> Unit = {}
+    onOpenWird: () -> Unit = {},
+    onOpenErrors: () -> Unit = {}
 ) {
     val d = LocalDirection.current
     val today = Dates.today()
@@ -147,6 +148,38 @@ fun HomeGlass(
             if (srs != null) {
                 Spacer(Modifier.height(10.dp))
                 WirdCard(srs = srs, onOpen = onOpenWird)
+                val weak = srs.all().count { it.lapses > 0 || it.hints > 0 }
+                Spacer(Modifier.height(10.dp))
+                GlassCard(d, Modifier.padding(horizontal = 16.dp), radius = 22.dp) {
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenErrors() }
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(d.accent.copy(alpha = 0.18f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Ico.Flame, contentDescription = null, tint = d.ink, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("سجل الأخطاء", style = MaterialTheme.typography.titleSmall, color = d.ink)
+                            Text(
+                                if (weak == 0) "لسه مفيش آيات متعثرة"
+                                else "$weak آية بتتعبك — اسمعهم ورا بعض",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = d.muted
+                            )
+                        }
+                        Icon(Ico.ChevronLeft, contentDescription = null, tint = d.muted)
+                    }
+                }
             }
 
             Row(

@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         val demo = intent?.getStringExtra("demo") == "1"
         if (demo) Demo.seed(hafiz, quran, Dates.today())
         WirdSeed.run(srs, hafiz.plan, hafiz.sets, hafiz.reviews)
+        if (demo) Demo.seedErrors(srs, Dates.today())
 
         val screen = intent?.getStringExtra("screen")
         val mode = intent?.getStringExtra("mode")
